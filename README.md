@@ -17,7 +17,7 @@ targets: [
 
 ## Configure
 
-Create an app key in the admin: **KB → Widget → Mobile apps**. It gives you the widget id and the app key (the key is public: it ships in your app and only scopes it). Configure once at app start:
+Create an app key in the admin: **Tickets → Mobile apps**. It gives you the widget id and the app key (the key is public: it ships in your app and only scopes it). Configure once at app start:
 
 ```swift
 import Motenya
@@ -125,7 +125,7 @@ showsHelpEntry = unread.hasTickets
 
 Optional; nothing is pushed until both sides opt in.
 
-**Tenant side.** In the admin, **KB → Widget → Mobile apps**, turn push on for the app and upload its APNs credentials. The same screen sets whether replies to conversations started in the app are also emailed (off by default) and whether notifications show a preview of the reply.
+**Tenant side.** In the admin, **Tickets → Mobile apps**, turn push on for the app and upload its APNs credentials. The same screen sets whether replies to conversations started in the app are also emailed (off by default) and whether notifications show a preview of the reply.
 
 **App side.** Add the *Push Notifications* capability, then forward the token and the notification callbacks:
 
