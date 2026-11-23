@@ -1,0 +1,93 @@
+/* General */
+"close" = "Închide";
+"retry" = "Încearcă din nou";
+"loading" = "Se încarcă…";
+"support.unavailable" = "Asistența nu este disponibilă acum.";
+"support.failed" = "Asistența nu a putut fi încărcată. Încearcă din nou în câteva momente.";
+
+/* Home */
+"home.chat" = "Scrie-ne pe chat";
+"home.message" = "Trimite-ne un mesaj";
+"search.placeholder" = "Caută răspunsuri";
+"search.searching" = "Se caută…";
+"search.noResults" = "Niciun articol nu se potrivește cu „%@”.";
+"search.failed" = "Căutarea nu funcționează acum. Încearcă din nou în câteva momente.";
+"search.rateLimited" = "Prea multe căutări. Așteaptă un minut, apoi încearcă din nou.";
+"search.results" = "Articole";
+"requests.title" = "Solicitările tale";
+"requests.empty" = "Nicio solicitare de pe acest dispozitiv încă.";
+"requests.all" = "Vezi toate solicitările tale";
+"requests.failed" = "Solicitările nu au putut fi încărcate. Încearcă din nou în câteva momente.";
+"requests.notYou" = "Nu ești tu?";
+
+/* New request */
+"request.new" = "Solicitare nouă";
+"request.email" = "Email";
+"request.name" = "Nume";
+"request.subject" = "Subiect";
+"request.message" = "Mesaj";
+"request.send" = "Trimite";
+"request.sending" = "Se trimite…";
+"request.received" = "Am primit solicitarea, revenim în curând.";
+"request.number" = "Solicitarea #%d";
+"request.open" = "Vezi solicitarea";
+"request.rateLimited" = "Prea multe solicitări. Așteaptă un minut, apoi încearcă din nou.";
+"request.failed" = "Solicitarea nu a putut fi trimisă. Încearcă din nou în câteva momente.";
+"request.notFound" = "Această solicitare nu este disponibilă.";
+"field.email" = "Verifică adresa de email.";
+"field.name" = "Scrie-ți numele (cel mult 100 de caractere).";
+"field.subjectEmpty" = "Scrie un subiect.";
+"field.subjectTooLong" = "Subiectul este prea lung.";
+"field.bodyEmpty" = "Scrie mesajul.";
+"field.bodyTooLong" = "Mesajul este prea lung.";
+"field.file" = "Un fișier nu a putut fi atașat. Elimină-l și încearcă din nou.";
+"field.other" = "Ceva din formular nu este în regulă. Verifică și încearcă din nou.";
+
+/* Thread */
+"thread.you" = "Tu";
+"thread.emailMessage" = "Mesaj email";
+"status.open" = "Deschisă";
+"status.pending" = "Așteaptă răspunsul tău";
+"status.solved" = "Rezolvat";
+"status.closed" = "Închisă";
+"reply.placeholder" = "Răspunsul tău";
+"reply.send" = "Trimite răspunsul";
+"thread.markResolved" = "Marchează ca rezolvat";
+"reply.rateLimited" = "Prea multe mesaje. Așteaptă un minut, apoi încearcă din nou.";
+"action.failed" = "Nu a mers. Încearcă din nou în câteva momente.";
+"reply.bodyEmpty" = "Scrie răspunsul sau atașează un fișier.";
+"reply.bodyTooLong" = "Răspunsul este prea lung.";
+"reply.other" = "Ceva din răspuns nu este în regulă. Verifică și încearcă din nou.";
+
+/* Files */
+"files.attach" = "Atașează fișiere";
+"files.photos" = "Fotografii";
+"files.browse" = "Fișiere";
+"files.remove" = "Elimină %@";
+"files.uploading" = "Se încarcă…";
+"files.tooLarge" = "Mai mare de 25 MB";
+"files.tooMany" = "Cel mult 10 fișiere pe mesaj";
+"files.rateLimited" = "Prea multe încărcări. Așteaptă un minut, apoi încearcă din nou.";
+"files.failed" = "Nu s-a putut încărca. Elimină-l și încearcă din nou.";
+"files.download" = "Descarcă %@";
+"files.downloadFailed" = "Fișierul nu a putut fi descărcat. Încearcă din nou în câteva momente.";
+"files.unnamed" = "Fișier";
+
+/* Chat */
+"chat.title" = "Chat";
+"chat.online" = "Suntem online";
+"chat.away" = "Nu suntem disponibili acum — lasă-ne un mesaj";
+"chat.backAt" = "Revenim %1$@ la %2$@";
+"chat.backAtZone" = "Revenim %1$@ la %2$@ (ora %3$@)";
+"chat.intro" = "Întreabă-ne orice, îți răspundem chiar aici.";
+"chat.introAway" = "Lasă-ne un mesaj și îți răspundem aici sau pe email.";
+"chat.placeholder" = "Scrie un mesaj";
+"chat.typing" = "%@ scrie…";
+"chat.emailTitle" = "Primește răspunsurile pe email";
+"chat.emailLive" = "În caz că pleci înainte să-ți răspundem.";
+"chat.emailAway" = "Nu este nimeni online acum. Lasă-ne adresa de email și îți răspundem pe email.";
+"chat.save" = "Salvează";
+"chat.notNow" = "Nu acum";
+"chat.emailSaved" = "Mulțumim, îți trimitem răspunsurile și pe email.";
+"chat.new" = "Conversație nouă";
+"chat.failed" = "Conversația nu a putut fi încărcată. Încearcă din nou în câteva momente.";

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The non-UI code and its tests, on macOS.
+      - run: swift test
+
+      - name: Pick an iOS simulator
+        id: simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, list in devices.items() if "iOS" in runtime for d in list if d["name"].startswith("iPhone")))
+          ')
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      # The library (UI included) and the tests on iOS.
+      - run: xcodebuild test -scheme Motenya -destination "id=${{ steps.simulator.outputs.udid }}"
+
+      # The example app; without Config.local.plist it builds and shows setup instructions.
+      - run: xcodebuild build -project Example/MotenyaExample.xcodeproj -scheme MotenyaExample -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO

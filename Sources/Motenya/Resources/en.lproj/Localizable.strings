@@ -1,0 +1,93 @@
+/* General */
+"close" = "Close";
+"retry" = "Try again";
+"loading" = "Loading…";
+"support.unavailable" = "Support is unavailable right now.";
+"support.failed" = "Support couldn’t be loaded. Try again in a moment.";
+
+/* Home */
+"home.chat" = "Chat with us";
+"home.message" = "Send us a message";
+"search.placeholder" = "Search for answers";
+"search.searching" = "Searching…";
+"search.noResults" = "No articles match “%@”.";
+"search.failed" = "Search isn’t working right now. Try again in a moment.";
+"search.rateLimited" = "Too many searches. Wait a minute, then try again.";
+"search.results" = "Articles";
+"requests.title" = "Your requests";
+"requests.empty" = "No requests from this device yet.";
+"requests.all" = "See all your requests";
+"requests.failed" = "Your requests couldn’t be loaded. Try again in a moment.";
+"requests.notYou" = "Not you?";
+
+/* New request */
+"request.new" = "New request";
+"request.email" = "Email";
+"request.name" = "Name";
+"request.subject" = "Subject";
+"request.message" = "Message";
+"request.send" = "Send";
+"request.sending" = "Sending…";
+"request.received" = "Request received, we’ll get back to you shortly.";
+"request.number" = "Request #%d";
+"request.open" = "View request";
+"request.rateLimited" = "Too many requests. Wait a minute, then try again.";
+"request.failed" = "Your request couldn’t be sent. Try again in a moment.";
+"request.notFound" = "This request isn’t available.";
+"field.email" = "Check the email address.";
+"field.name" = "Enter your name (up to 100 characters).";
+"field.subjectEmpty" = "Enter a subject.";
+"field.subjectTooLong" = "The subject is too long.";
+"field.bodyEmpty" = "Write your message.";
+"field.bodyTooLong" = "The message is too long.";
+"field.file" = "A file couldn’t be attached. Remove it and try again.";
+"field.other" = "Something in the form isn’t right. Check it and try again.";
+
+/* Thread */
+"thread.you" = "You";
+"thread.emailMessage" = "Email message";
+"status.open" = "Open";
+"status.pending" = "Awaiting your reply";
+"status.solved" = "Resolved";
+"status.closed" = "Closed";
+"reply.placeholder" = "Your reply";
+"reply.send" = "Send reply";
+"thread.markResolved" = "Mark as resolved";
+"reply.rateLimited" = "Too many messages. Wait a minute, then try again.";
+"action.failed" = "That didn’t go through. Try again in a moment.";
+"reply.bodyEmpty" = "Write your reply or attach a file.";
+"reply.bodyTooLong" = "The reply is too long.";
+"reply.other" = "Something in the reply isn’t right. Check it and try again.";
+
+/* Files */
+"files.attach" = "Attach files";
+"files.photos" = "Photos";
+"files.browse" = "Files";
+"files.remove" = "Remove %@";
+"files.uploading" = "Uploading…";
+"files.tooLarge" = "Larger than 25 MB";
+"files.tooMany" = "Up to 10 files per message";
+"files.rateLimited" = "Too many uploads. Wait a minute, then try again.";
+"files.failed" = "Couldn’t upload. Remove it and try again.";
+"files.download" = "Download %@";
+"files.downloadFailed" = "The file couldn’t be downloaded. Try again in a moment.";
+"files.unnamed" = "File";
+
+/* Chat */
+"chat.title" = "Chat";
+"chat.online" = "We’re online";
+"chat.away" = "We’re away — leave a message";
+"chat.backAt" = "Back %1$@ at %2$@";
+"chat.backAtZone" = "Back %1$@ at %2$@ (%3$@ time)";
+"chat.intro" = "Ask us anything, we’ll answer right here.";
+"chat.introAway" = "Leave a message and we’ll reply here or by email.";
+"chat.placeholder" = "Write a message";
+"chat.typing" = "%@ is typing…";
+"chat.emailTitle" = "Get replies by email";
+"chat.emailLive" = "In case you leave before we answer.";
+"chat.emailAway" = "Nobody’s online right now. Leave your email and we’ll reply by email.";
+"chat.save" = "Save";
+"chat.notNow" = "Not now";
+"chat.emailSaved" = "Thanks, we’ll also send replies to your email.";
+"chat.new" = "New conversation";
+"chat.failed" = "This conversation couldn’t be loaded. Try again in a moment.";

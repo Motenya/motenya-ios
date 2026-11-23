@@ -1,0 +1,37 @@
+import Foundation
+
+/// The support UI's root: loads the widget's config once, then hands every screen its context.
+@MainActor
+final class SupportViewModel: ObservableObject {
+    enum State {
+        case loading
+        /// The widget is off.
+        case unavailable
+        case failed
+        case ready(SupportContext)
+    }
+
+    @Published private(set) var state: State = .loading
+    private let runtime: @MainActor () throws(MotenyaError) -> MotenyaRuntime
+
+    init(runtime: @escaping @MainActor () throws(MotenyaError) -> MotenyaRuntime = { () throws(MotenyaError) in try Motenya.requireRuntime() }) {
+        self.runtime = runtime
+    }
+
+    func load() async {
+        if case .ready = state { return }
+        state = .loading
+        do {
+            let runtime = try runtime()
+            let config = try await runtime.api.config()
+            state = .ready(SupportContext(runtime: runtime, config: config))
+        } catch let error as MotenyaError {
+            if error == .notConfigured {
+                MotenyaLog.configuration.fault("Motenya.configure(…) must be called before showing support.")
+            }
+            state = error == .unavailable ? .unavailable : .failed
+        } catch {
+            state = .failed
+        }
+    }
+}

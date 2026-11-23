@@ -1,0 +1,10 @@
+.DS_Store
+/.build/
+/.swiftpm/
+/Packages/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# The example app's widget id and app key (copy Config.example.plist).
+Example/MotenyaExample/Config.local.plist

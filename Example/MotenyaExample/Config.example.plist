@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>WidgetId</key>
+	<string>YOUR_WIDGET_ID</string>
+	<key>AppKey</key>
+	<string>YOUR_APP_KEY</string>
+	<key>BaseURL</key>
+	<string>https://widget.motenya.ro</string>
+	<key>Language</key>
+	<string></string>
+	<key>IdentityJWT</key>
+	<string></string>
+</dict>
+</plist>
