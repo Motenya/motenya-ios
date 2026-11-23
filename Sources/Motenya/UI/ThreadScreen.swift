@@ -21,6 +21,7 @@ struct ThreadScreen: View {
                     }
                 }
             }
+            .showsTicket(model.number)
             .task {
                 await model.load()
                 await model.keepFresh()

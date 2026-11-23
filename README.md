@@ -121,6 +121,58 @@ badge = unread.count          // requests with a team reply not opened yet
 showsHelpEntry = unread.hasTickets
 ```
 
+## Push notifications
+
+Optional; nothing is pushed until both sides opt in.
+
+**Tenant side.** In the admin, **KB → Widget → Mobile apps**, turn push on for the app and upload its APNs credentials. The same screen sets whether replies to conversations started in the app are also emailed (off by default) and whether notifications show a preview of the reply.
+
+**App side.** Add the *Push Notifications* capability, then forward the token and the notification callbacks:
+
+```swift
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        application.registerForRemoteNotifications()
+        return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Motenya.registerDeviceToken(deviceToken)
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        if await Motenya.handleNotificationResponse(response) { return }   // opens support on that ticket
+        // your own notifications
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        await Motenya.notificationPresentationOptions(for: notification) ?? [.banner, .sound]
+    }
+}
+```
+
+(The two notification methods are `nonisolated` because the system calls them off the main actor; the Motenya helpers are made for that.)
+
+- `registerDeviceToken(_:)` keeps the token in the Keychain and registers the device once the user has a request, a chat or a signed-in session, and again whenever that changes. It is safe to call on every launch, and before `configure` (the token is registered once configured). If push is off for the app, the token is kept and registered when it is turned on.
+- `await Motenya.unregisterDeviceToken()` stops Motenya pushes to this device. `logout()` removes the registration itself (the token stays on the device for whoever uses support next).
+- `Motenya.isMotenyaNotification(userInfo)` tells Motenya's notifications from yours.
+- `notificationPresentationOptions(for:)` returns `[]` while support is showing that ticket, so the user is not notified about what they are reading.
+
+**Asking for permission.** By default your app asks. With
+
+```swift
+Motenya.pushPermissionPrompt = .afterFirstRequest
+```
+
+support shows an inline "Get notified when we reply?" card right after the user's first request or chat message, only when push is on for the app and the user has not decided yet. Only its **Turn on** shows the system prompt (then `registerForRemoteNotifications()`, so the token reaches your app delegate as usual). It is shown at most once per install.
+
+**Badge.** With `Motenya.showsUnreadBadge = true`, the device registers for badge updates and the SDK keeps the app icon badge equal to the unread count when support opens or closes and after a thread is read. Off by default: the SDK then never touches the badge.
+
+**Email.** When the tenant has not turned on emailed replies for the app, the chat does not offer "Get replies by email" and says "we'll reply here" instead of promising email. The request form still asks an anonymous user for an email, as it identifies them.
+
+**Privacy.** Whether the notification shows the first words of the reply on the lock screen, or a generic "You have a new reply", is the tenant's choice in the admin. The device token is never logged.
+
 ## Privacy
 
 - Tokens (visitor token, session token and expiry, last chat number) are kept in the Keychain with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, scoped by widget id. Keychain items outlive an uninstall on iOS, so on the first launch after an install the SDK wipes the widget's items and records that in `UserDefaults` (`app.motenya.sdk.installed.<widgetId>`, no personal data): a reinstalled app starts anonymous. Call `logout()` when your user signs out.

@@ -80,6 +80,14 @@ extension Endpoint {
         Endpoint(method: .post, path: ["chat", "email"], body: .json(input))
     }
 
+    static func registerPushDevice(_ input: PushDeviceInput) -> Endpoint {
+        Endpoint(method: .post, path: ["push", "devices"], body: .json(input))
+    }
+
+    static func removePushDevice(_ input: PushTokenInput) -> Endpoint {
+        Endpoint(method: .post, path: ["push", "devices", "remove"], body: .json(input))
+    }
+
     static let availability = Endpoint(method: .get, path: ["availability"])
     static let chatSocketTicket = Endpoint(method: .post, path: ["chat", "socket"])
 }

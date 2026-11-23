@@ -91,3 +91,8 @@
 "chat.emailSaved" = "Mulțumim, îți trimitem răspunsurile și pe email.";
 "chat.new" = "Conversație nouă";
 "chat.failed" = "Conversația nu a putut fi încărcată. Încearcă din nou în câteva momente.";
+"chat.introAwayHere" = "Lasă-ne un mesaj și îți răspundem aici.";
+
+/* Push */
+"push.title" = "Vrei să te anunțăm când răspundem?";
+"push.turnOn" = "Activează";

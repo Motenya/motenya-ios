@@ -23,6 +23,7 @@ final class ChatViewModel: ObservableObject {
 
     let context: SupportContext
     let attachments: AttachmentsModel
+    let pushPrompt: PushPromptModel
     @Published private(set) var availability: Availability?
     @Published private(set) var conversation: Conversation = .new
     @Published private(set) var link: ChatConnection.Link = .off
@@ -49,6 +50,7 @@ final class ChatViewModel: ObservableObject {
         self.uptime = uptime
         let api = context.api
         attachments = AttachmentsModel(upload: { try await api.upload($0) })
+        pushPrompt = PushPromptModel(context: context)
     }
 
     var isAway: Bool { availability.map { !$0.live } ?? false }
@@ -61,8 +63,17 @@ final class ChatViewModel: ObservableObject {
     /// A solved or closed chat takes no more messages: offer a new conversation instead.
     var isConversationClosed: Bool { openThread.map { !$0.ticket.status.acceptsActions } ?? false }
 
+    /// Replies to this app's conversations go by email too (the tenant's per-app setting).
+    var emailsReplies: Bool { context.config.emailsReplies }
+
     var showsEmailPrompt: Bool {
-        !isIdentified && openThread != nil && (email == .unknown || email == .saved)
+        emailsReplies && !isIdentified && openThread != nil && (email == .unknown || email == .saved)
+    }
+
+    /// The away intro promises email only when replies are emailed.
+    var introKey: String {
+        guard isAway else { return "chat.intro" }
+        return emailsReplies ? "chat.introAway" : "chat.introAwayHere"
     }
 
     var canSend: Bool {
@@ -125,6 +136,7 @@ final class ChatViewModel: ObservableObject {
             attachments.clear()
             conversation = .loading(number: number)
             await open(number)
+            await pushPrompt.firstSendSucceeded()
         } catch {
             problem = context.strings.formProblem(MotenyaError.wrapping(error))
         }
@@ -188,6 +200,7 @@ final class ChatViewModel: ObservableObject {
             guard conversation == .loading(number: number) else { return }
             conversation = .open(number: number, thread: thread)
             connect(number)
+            await context.runtime.badge.refresh()
         } catch MotenyaError.notFound {
             // Gone (another contact's, or deleted): start afresh rather than keep reopening it.
             await context.api.credentials.rememberChat(number: nil)

@@ -91,3 +91,8 @@
 "chat.emailSaved" = "Thanks, we’ll also send replies to your email.";
 "chat.new" = "New conversation";
 "chat.failed" = "This conversation couldn’t be loaded. Try again in a moment.";
+"chat.introAwayHere" = "Leave a message and we’ll reply here.";
+
+/* Push */
+"push.title" = "Get notified when we reply?";
+"push.turnOn" = "Turn on";

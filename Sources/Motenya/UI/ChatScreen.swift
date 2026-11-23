@@ -18,6 +18,7 @@ struct ChatScreen: View {
         .navigationTitle(strings.text("chat.title"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await model.run() }
+        .showsTicket(model.openThread?.ticket.number)
     }
 
     @ViewBuilder
@@ -26,7 +27,7 @@ struct ChatScreen: View {
         case .new:
             VStack {
                 Spacer()
-                Text(strings.text(model.isAway ? "chat.introAway" : "chat.intro"))
+                Text(strings.text(model.introKey))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding()
@@ -52,6 +53,7 @@ struct ChatScreen: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if !model.isAway, model.showsEmailPrompt { EmailPromptView(model: model) }
+                PushPromptCard(model: model.pushPrompt, strings: strings)
             }
             .safeAreaInset(edge: .bottom) {
                 if model.isConversationClosed {

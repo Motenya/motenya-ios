@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct MotenyaExampleApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let setup: Result<ExampleConfig, any Error>
 
     init() {
@@ -14,6 +15,8 @@ struct MotenyaExampleApp: App {
                 baseURL: config.baseURL ?? Motenya.productionBaseURL,
                 language: config.language?.isEmpty == false ? config.language : nil
             )
+            Motenya.pushPermissionPrompt = .afterFirstRequest
+            Motenya.showsUnreadBadge = true
             setup = .success(config)
         } catch {
             setup = .failure(error)

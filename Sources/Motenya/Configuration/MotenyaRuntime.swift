@@ -8,6 +8,19 @@ struct MotenyaRuntime: Sendable {
     let sleeper: any Sleeper
     let files: AttachmentFileCache
     let preferredLanguages: @Sendable () -> [String]
+    let flags: DefaultsFlags
+    let push: PushRegistrar
+    let badge: BadgeController
+    let pushAuthorizer: any PushAuthorizer
+    let pushPromptOption: @MainActor @Sendable () -> MotenyaPushPermissionPrompt
+
+    /// The host app's push choices, read when needed (they may change after `configure`).
+    struct PushOptions: Sendable {
+        let authorizer: any PushAuthorizer
+        let badgeSetter: any BadgeSetter
+        let badgeEnabled: @Sendable () async -> Bool
+        let promptOption: @MainActor @Sendable () -> MotenyaPushPermissionPrompt
+    }
 
     init(
         configuration: MotenyaConfiguration,
@@ -15,6 +28,7 @@ struct MotenyaRuntime: Sendable {
         store: any SecureStore,
         socketFactory: any ChatSocketFactory,
         sleeper: any Sleeper,
+        push options: PushOptions,
         files: AttachmentFileCache? = nil,
         preferredLanguages: @escaping @Sendable () -> [String] = { Locale.preferredLanguages },
         defaults: UserDefaults = .standard,
@@ -22,15 +36,28 @@ struct MotenyaRuntime: Sendable {
     ) {
         self.configuration = configuration
         InstallGuard.wipeIfFirstLaunch(store: store, widgetId: configuration.widgetId, defaults: defaults)
-        let credentials = CredentialStore(store: store, widgetId: configuration.widgetId)
-        api = APIClient(configuration: configuration, transport: transport, credentials: credentials, jwtSource: jwtSource)
+        let changes = CredentialChangeRelay()
+        let credentials = CredentialStore(store: store, widgetId: configuration.widgetId, changes: changes)
+        let api = APIClient(configuration: configuration, transport: transport, credentials: credentials, jwtSource: jwtSource)
+        self.api = api
+        let push = PushRegistrar(api: api, badgeEnabled: options.badgeEnabled)
+        self.push = push
+        changes.setHandler { Task { await push.sync() } }
+        badge = BadgeController(api: api, setter: options.badgeSetter, isEnabled: options.badgeEnabled)
+        pushAuthorizer = options.authorizer
+        pushPromptOption = options.promptOption
         self.socketFactory = socketFactory
         self.sleeper = sleeper
         self.files = files ?? AttachmentFileCache(widgetId: configuration.widgetId)
         self.preferredLanguages = preferredLanguages
+        flags = DefaultsFlags(defaults: defaults)
     }
 
-    static func live(_ configuration: MotenyaConfiguration, jwtSource: @escaping @Sendable () async -> String?) -> MotenyaRuntime {
+    static func live(
+        _ configuration: MotenyaConfiguration,
+        push options: PushOptions,
+        jwtSource: @escaping @Sendable () async -> String?
+    ) -> MotenyaRuntime {
         let session = URLSessionTransport.makeSession()
         return MotenyaRuntime(
             configuration: configuration,
@@ -38,6 +65,7 @@ struct MotenyaRuntime: Sendable {
             store: KeychainStore(),
             socketFactory: URLSessionChatSocketFactory(session: session),
             sleeper: TaskSleeper(),
+            push: options,
             jwtSource: jwtSource
         )
     }

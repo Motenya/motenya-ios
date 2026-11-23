@@ -44,6 +44,8 @@ final class ThreadViewModel: ObservableObject {
     func load() async {
         do {
             state = .loaded(try await context.api.thread(number))
+            // Opening the thread marked its replies read.
+            await context.runtime.badge.refresh()
         } catch MotenyaError.notFound {
             state = .notFound
         } catch {

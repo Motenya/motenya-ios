@@ -25,6 +25,8 @@ final class SupportViewModel: ObservableObject {
             let runtime = try runtime()
             let config = try await runtime.api.config()
             state = .ready(SupportContext(runtime: runtime, config: config))
+            await runtime.push.configLoaded(config)
+            await runtime.badge.refresh()
         } catch let error as MotenyaError {
             if error == .notConfigured {
                 MotenyaLog.configuration.fault("Motenya.configure(…) must be called before showing support.")

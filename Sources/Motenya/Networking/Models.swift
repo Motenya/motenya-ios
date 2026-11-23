@@ -24,10 +24,23 @@ struct WidgetConfig: Decodable, Sendable, Equatable {
         let accent: String?
     }
 
+    /// What the tenant set for this mobile app; null for websites (and from an older API).
+    struct AppSettings: Decodable, Sendable, Equatable {
+        /// Push notifications are on for this app.
+        let push: Bool
+        /// Replies to conversations started in this app are also emailed.
+        let emailReplies: Bool
+    }
+
     let kb: KnowledgeBase
     let look: Look
     let supportUrl: URL?
     let mode: SupportMode
+    let app: AppSettings?
+
+    /// Without app settings nothing is promised by email and nothing is pushed.
+    var emailsReplies: Bool { app?.emailReplies ?? false }
+    var pushEnabled: Bool { app?.push ?? false }
 }
 
 struct SnippetSegment: Decodable, Sendable, Equatable, Hashable {
@@ -244,6 +257,19 @@ struct ChatInput: Encodable, Sendable, Equatable {
 
 struct ChatEmailInput: Encodable, Sendable, Equatable {
     let email: String
+}
+
+struct PushDeviceInput: Encodable, Sendable, Equatable {
+    let platform = "ios"
+    let token: String
+    /// The app asked the SDK to keep the icon badge.
+    let badge: Bool
+
+    private enum CodingKeys: String, CodingKey { case platform, token, badge }
+}
+
+struct PushTokenInput: Encodable, Sendable, Equatable {
+    let token: String
 }
 
 struct IdentifyInput: Encodable, Sendable, Equatable {

@@ -106,7 +106,7 @@ struct InstallGuardTests {
         func runtime() -> MotenyaRuntime {
             MotenyaRuntime(
                 configuration: configuration, transport: FakeTransport(routes: [:]), store: store,
-                socketFactory: FakeSocketFactory([]), sleeper: FakeSleeper(), defaults: defaults, jwtSource: nil
+                socketFactory: FakeSocketFactory([]), sleeper: FakeSleeper(), push: FakePush().options, defaults: defaults, jwtSource: nil
             )
         }
         try store.set(Data(Token.visitor.utf8), for: "\(TestRuntime.widgetId).visitor")
@@ -118,6 +118,6 @@ struct InstallGuardTests {
     }
 
     @Test func keysCoverEverySlot() {
-        #expect(CredentialStore.storageKeys(widgetId: "w") == ["w.visitor", "w.session", "w.chat"])
+        #expect(CredentialStore.storageKeys(widgetId: "w") == ["w.visitor", "w.session", "w.chat", "w.pushToken"])
     }
 }

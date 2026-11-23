@@ -36,6 +36,9 @@ public struct MotenyaSupportView: View {
             }
         }
         .task { await model.load() }
+        .onDisappear {
+            if case .ready(let context) = model.state { Task { await context.runtime.badge.refresh() } }
+        }
     }
 
     private func placeholder(key: String, retry: Bool) -> some View {
@@ -117,7 +120,7 @@ struct SupportNavigation<Close: ToolbarContent>: View {
 public extension Motenya {
     /// Presents the support UI modally over `viewController`, with a close button.
     static func present(from viewController: UIViewController, entry: MotenyaEntryPoint = .home) {
-        let host = UIHostingController<MotenyaSupportView?>(rootView: nil)
+        let host = MotenyaHostingController(rootView: nil)
         host.rootView = MotenyaSupportView(entry: entry, onClose: { [weak host] in host?.dismiss(animated: true) })
         viewController.present(host, animated: true)
     }

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// The chat to reopen, and whether the visitor already gave an email.
 struct ChatMemory: Codable, Sendable, Equatable {
@@ -8,8 +9,23 @@ struct ChatMemory: Codable, Sendable, Equatable {
     static let empty = ChatMemory(number: nil, emailKnown: false)
 }
 
+/// Tells whoever cares (push registration) that the caller's credential changed. Set once the
+/// listener exists, which is after the store is built.
+final class CredentialChangeRelay: Sendable {
+    private let handler = OSAllocatedUnfairLock<(@Sendable () -> Void)?>(initialState: nil)
+
+    func setHandler(_ handler: @escaping @Sendable () -> Void) {
+        self.handler.withLock { $0 = handler }
+    }
+
+    func notify() {
+        handler.withLock { $0 }?()
+    }
+}
+
 /// What the SDK keeps between launches, scoped by widget id: the visitor token, the identified
-/// session and the last chat. Cached in memory; a Keychain failure only costs persistence.
+/// session, the last chat and the APNs device token. Cached in memory; a Keychain failure only
+/// costs persistence.
 actor CredentialStore {
     private struct StoredSession: Codable {
         let token: String
@@ -17,17 +33,22 @@ actor CredentialStore {
     }
 
     private enum Slot: String, CaseIterable {
-        case visitor, session, chat
+        case visitor, session, chat, pushToken
     }
+
+    /// What `wipe()` clears: the user's data. The device token belongs to the device and stays.
+    private static let userSlots: [Slot] = [.visitor, .session, .chat]
 
     private let store: any SecureStore
     private let widgetId: String
     private let now: @Sendable () -> Date
+    private let changes: CredentialChangeRelay?
     private var cache: [Slot: Data?] = [:]
 
-    init(store: any SecureStore, widgetId: String, now: @escaping @Sendable () -> Date = { Date() }) {
+    init(store: any SecureStore, widgetId: String, changes: CredentialChangeRelay? = nil, now: @escaping @Sendable () -> Date = { Date() }) {
         self.store = store
         self.widgetId = widgetId
+        self.changes = changes
         self.now = now
     }
 
@@ -56,7 +77,9 @@ actor CredentialStore {
     }
 
     func setVisitorToken(_ token: String) {
+        guard visitorToken() != token else { return }
         write(Data(token.utf8), to: .visitor)
+        changes?.notify()
     }
 
     /// Forgets the visitor token when it is still `token` (another call may have replaced it).
@@ -72,6 +95,7 @@ actor CredentialStore {
         write(encode(StoredSession(token: token, expiresAt: expiresAt)), to: .session)
         // Another contact now: the last chat was not theirs.
         write(nil, to: .chat)
+        changes?.notify()
     }
 
     func dropSession(ifEqualTo token: String) {
@@ -103,10 +127,22 @@ actor CredentialStore {
         write(encode(memory), to: .chat)
     }
 
+    // MARK: Push
+
+    /// The APNs device token, hex-encoded.
+    func pushToken() -> String? {
+        read(.pushToken).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    func setPushToken(_ token: String?) {
+        write(token.map { Data($0.utf8) }, to: .pushToken)
+    }
+
     // MARK: Wipe
 
+    /// Forgets the user (tokens, session, chat); keeps the device token.
     func wipe() {
-        for slot in Slot.allCases { write(nil, to: slot) }
+        for slot in Self.userSlots { write(nil, to: slot) }
     }
 
     // MARK: Storage

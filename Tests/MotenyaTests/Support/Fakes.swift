@@ -155,6 +155,8 @@ enum TestRuntime {
         sleeper: any Sleeper = FakeSleeper(),
         language: String? = nil,
         preferred: [String] = ["en-US"],
+        push: FakePush = FakePush(),
+        defaults: UserDefaults = freshDefaults(),
         jwt: (@Sendable () async -> String?)? = nil
     ) throws -> MotenyaRuntime {
         MotenyaRuntime(
@@ -163,10 +165,52 @@ enum TestRuntime {
             store: store,
             socketFactory: sockets,
             sleeper: sleeper,
+            push: push.options,
             files: AttachmentFileCache(widgetId: widgetId, root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)),
             preferredLanguages: { preferred },
-            defaults: freshDefaults(),
+            defaults: defaults,
             jwtSource: jwt
+        )
+    }
+}
+
+/// The system's notification permission and badge, faked; the host app's options, settable.
+final class FakePush: PushAuthorizer, BadgeSetter {
+    private struct State {
+        var undetermined = true
+        var requests = 0
+        var badges: [Int] = []
+        var badgeEnabled = false
+        var prompt = MotenyaPushPermissionPrompt.never
+    }
+
+    private let state = OSAllocatedUnfairLock(initialState: State())
+
+    var undetermined: Bool {
+        get { state.withLock { $0.undetermined } }
+        set { state.withLock { $0.undetermined = newValue } }
+    }
+    var badgeEnabled: Bool {
+        get { state.withLock { $0.badgeEnabled } }
+        set { state.withLock { $0.badgeEnabled = newValue } }
+    }
+    var prompt: MotenyaPushPermissionPrompt {
+        get { state.withLock { $0.prompt } }
+        set { state.withLock { $0.prompt = newValue } }
+    }
+    var authorizationRequests: Int { state.withLock { $0.requests } }
+    var badges: [Int] { state.withLock { $0.badges } }
+
+    func isUndetermined() async -> Bool { undetermined }
+    func requestAndRegister() async { state.withLock { $0.requests += 1 } }
+    func setBadgeCount(_ count: Int) async { state.withLock { $0.badges.append(count) } }
+
+    var options: MotenyaRuntime.PushOptions {
+        MotenyaRuntime.PushOptions(
+            authorizer: self,
+            badgeSetter: self,
+            badgeEnabled: { [self] in badgeEnabled },
+            promptOption: { [self] in prompt }
         )
     }
 }

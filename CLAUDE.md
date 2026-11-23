@@ -4,7 +4,7 @@ Native iOS support SDK (Swift Package `Motenya`, SwiftUI, iOS 16+): KB search, r
 
 - Architecture & specs: [../docs](../docs) — ADRs in [`../docs/adr`](../docs/adr), plans in [`../docs/plan/kb`](../docs/plan/kb)
 - Commands: `swift test` (non-UI code on macOS); `xcodebuild test -scheme Motenya -destination 'platform=iOS Simulator,name=<iPhone>'` (everything, on iOS); example app: `xcodebuild build -project Example/MotenyaExample.xcodeproj -scheme MotenyaExample -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`
-- Layout: `Networking` (routes, `APIClient`, 401/renewal), `Storage` (Keychain-backed `CredentialStore`), `Chat` (`ChatConnection` socket actor, typing throttle), `ViewModels` (`@MainActor` `ObservableObject`s, platform-neutral, unit-tested), `UI` (SwiftUI, `#if canImport(UIKit)`), `Resources/<lang>.lproj` (en + ro strings)
+- Layout: `Networking` (routes, `APIClient`, 401/renewal), `Storage` (Keychain-backed `CredentialStore`), `Chat` (`ChatConnection` socket actor, typing throttle), `Push` (`PushRegistrar`, payload parsing, permission card, badge), `ViewModels` (`@MainActor` `ObservableObject`s, platform-neutral, unit-tested), `UI` (SwiftUI, `#if canImport(UIKit)`), `Resources/<lang>.lproj` (en + ro strings)
 - Never log tokens, JWTs, the app key, emails, names or message text
 
 ## Other components

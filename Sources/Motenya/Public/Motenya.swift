@@ -9,11 +9,26 @@ import Foundation
 /// ```
 @MainActor
 public enum Motenya {
-    static private(set) var runtime: MotenyaRuntime?
+    static private(set) var runtime: MotenyaRuntime? {
+        didSet {
+            let widgetId = runtime?.configuration.widgetId
+            configuredWidgetId.withLock { $0 = widgetId }
+        }
+    }
 
     /// Called when the SDK needs a (new) identified session: the stored one expired or the API
     /// ended it. Return a fresh JWT signed by your backend with the widget's identity secret.
     public static var jwtProvider: (@Sendable () async throws -> String)?
+
+    /// Keep the app icon badge equal to the unread count (push registrations then ask for badges).
+    /// When false (the default) the SDK never touches the badge.
+    public static var showsUnreadBadge = false
+
+    /// Whether support offers to turn on notifications after the user's first request or chat.
+    public static var pushPermissionPrompt: MotenyaPushPermissionPrompt = .never
+
+    /// A token handed over before `configure(…)`, registered once configured.
+    static var pendingDeviceToken: String?
 
     /// Call once at app start. `language` overrides the device's language for content and UI.
     public static func configure(
@@ -23,7 +38,12 @@ public enum Motenya {
         language: String? = nil
     ) throws(MotenyaError) {
         let configuration = try MotenyaConfiguration(widgetId: widgetId, appKey: appKey, baseURL: baseURL, language: language)
-        runtime = .live(configuration, jwtSource: { await providedJWT() })
+        let runtime = MotenyaRuntime.live(configuration, push: livePushOptions, jwtSource: { await providedJWT() })
+        self.runtime = runtime
+        if let token = pendingDeviceToken {
+            pendingDeviceToken = nil
+            Task { await runtime.push.setDeviceToken(token) }
+        }
     }
 
     /// Signs the user in with a JWT from your backend (claims `user_id` and/or `email`, optional
@@ -37,12 +57,15 @@ public enum Motenya {
         }
     }
 
-    /// Ends the session and forgets the anonymous visitor on the server, then wipes the tokens, the
-    /// remembered chat and downloaded files from this device.
+    /// Removes this device's push registration, ends the session and forgets the anonymous visitor
+    /// on the server, then wipes the tokens, the remembered chat and downloaded files from this
+    /// device. The APNs device token is kept, for whoever uses support next.
     public static func logout() async {
         guard let runtime else { return }
+        await runtime.push.removeRegistration()
         await runtime.api.logout()
         runtime.files.wipe()
+        await runtime.badge.clear()
     }
 
     /// The user's requests with a team reply they have not opened yet.

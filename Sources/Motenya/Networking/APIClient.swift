@@ -109,6 +109,17 @@ final class APIClient: Sendable {
         return try builder.chatSocketRequest(ticket: ticket)
     }
 
+    // MARK: Push
+
+    /// Idempotent: registering the same token again is fine. Needs a credential.
+    func registerPushDevice(token: String, badge: Bool) async throws {
+        _ = try await perform(.registerPushDevice(PushDeviceInput(token: token, badge: badge)))
+    }
+
+    func removePushDevice(token: String) async throws {
+        _ = try await perform(.removePushDevice(PushTokenInput(token: token)), renewsSession: false)
+    }
+
     // MARK: Identity
 
     /// Opens an identified session, replacing the current one.

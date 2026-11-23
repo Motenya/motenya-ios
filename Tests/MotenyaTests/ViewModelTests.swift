@@ -3,9 +3,18 @@ import Testing
 @testable import Motenya
 
 @MainActor
-private func context(_ transport: FakeTransport, mode: String = "tickets", sockets: FakeSocketFactory = FakeSocketFactory([]), sleeper: any Sleeper = FakeSleeper(), preferred: [String] = ["en-US"]) throws -> SupportContext {
-    let runtime = try TestRuntime.make(transport: transport, sockets: sockets, sleeper: sleeper, preferred: preferred)
-    let config = try JSONDecoder.widgetAPI.decode(WidgetConfig.self, from: Data(Fixture.config(mode: mode).utf8))
+func context(
+    _ transport: FakeTransport,
+    mode: String = "tickets",
+    app: String = Fixture.appSettings(push: false, emailReplies: true),
+    sockets: FakeSocketFactory = FakeSocketFactory([]),
+    sleeper: any Sleeper = FakeSleeper(),
+    preferred: [String] = ["en-US"],
+    push: FakePush = FakePush(),
+    defaults: UserDefaults = freshDefaults()
+) throws -> SupportContext {
+    let runtime = try TestRuntime.make(transport: transport, sockets: sockets, sleeper: sleeper, preferred: preferred, push: push, defaults: defaults)
+    let config = try JSONDecoder.widgetAPI.decode(WidgetConfig.self, from: Data(Fixture.config(mode: mode, app: app).utf8))
     return SupportContext(runtime: runtime, config: config)
 }
 

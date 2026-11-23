@@ -69,6 +69,7 @@ struct NewRequestScreen: View {
             Text(strings.requestNumber(number)).foregroundStyle(.secondary)
             Button(strings.text("request.open")) { openTicket(number) }
                 .buttonStyle(.borderedProminent)
+            PushPromptCard(model: model.pushPrompt, strings: strings)
         }
         .padding()
     }

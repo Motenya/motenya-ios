@@ -16,6 +16,7 @@ final class NewRequestViewModel: ObservableObject {
 
     let context: SupportContext
     let attachments: AttachmentsModel
+    let pushPrompt: PushPromptModel
     @Published var email = ""
     @Published var name = ""
     @Published var subject = ""
@@ -27,6 +28,7 @@ final class NewRequestViewModel: ObservableObject {
         self.context = context
         let api = context.api
         attachments = AttachmentsModel(upload: { try await api.upload($0) })
+        pushPrompt = PushPromptModel(context: context)
     }
 
     func load() async {
@@ -55,6 +57,7 @@ final class NewRequestViewModel: ObservableObject {
             let number = try await context.api.createTicket(input)
             attachments.clear()
             state = .sent(number: number)
+            await pushPrompt.firstSendSucceeded()
         } catch {
             let error = MotenyaError.wrapping(error)
             if error == .credentialsLost { needsContact = true }
