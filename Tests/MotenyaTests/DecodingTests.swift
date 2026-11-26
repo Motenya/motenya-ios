@@ -13,10 +13,12 @@ struct DecodingTests {
         #expect(config.mode == .chat)
         #expect(config.kb.defaultLanguage == "en")
         #expect(config.kb.names.map(\.name) == ["Acme Help", "Ajutor Acme"])
-        #expect(config.look.accent == "#0055ff")
         #expect(config.supportUrl?.absoluteString == "https://help.acme.test/support")
-        let noAccent = try decode(WidgetConfig.self, Fixture.config(accent: nil))
-        #expect(noAccent.look.accent == nil)
+        #expect(config.marksResolved)
+        #expect(try decode(WidgetConfig.self, Fixture.config(markSolved: false)).marksResolved == false)
+        // An older API still sends the widget's look; it is ignored.
+        let older = ##"{"kb":{"defaultLanguage":"en","names":[]},"look":{"accent":"#0055ff","position":"bottom-right"},"supportUrl":null,"mode":"tickets","officeHours":null,"app":null}"##
+        #expect(try decode(WidgetConfig.self, older).marksResolved)
     }
 
     @Test func searchKeepsOnlyHTTPSHits() throws {

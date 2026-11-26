@@ -68,14 +68,6 @@ struct LocalizationTests {
         #expect(en.actionProblem(.notFound) == "This request isn’t available.")
     }
 
-    @Test func accentParsing() {
-        #expect(RGBColor(hex: "#ff8000") == RGBColor(hex: "#FF8000"))
-        #expect(RGBColor(hex: "#ff8000")?.green == 128.0 / 255)
-        #expect(RGBColor(hex: "ff8000") == nil)
-        #expect(RGBColor(hex: "#ff80") == nil)
-        #expect(RGBColor(hex: nil) == nil)
-    }
-
     @Test func inertHTMLHasAStrictPolicyFirst() {
         let page = InertHTML.page(for: "<p>Hi</p>")
         #expect(page.hasPrefix(#"<meta http-equiv="Content-Security-Policy" content="default-src 'none';"#))

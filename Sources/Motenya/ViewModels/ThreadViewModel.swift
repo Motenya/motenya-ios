@@ -34,7 +34,7 @@ final class ThreadViewModel: ObservableObject {
         return nil
     }
 
-    var canMarkResolved: Bool { thread?.ticket.status.acceptsActions == true && !isSending }
+    var canMarkResolved: Bool { context.config.marksResolved && thread?.ticket.status.acceptsActions == true && !isSending }
 
     var canSendReply: Bool {
         let hasText = !replyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

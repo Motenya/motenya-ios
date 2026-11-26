@@ -4,12 +4,12 @@ import Foundation
 enum Fixture {
     static func config(
         mode: String = "tickets",
-        accent: String? = "#0055ff",
+        markSolved: Bool? = nil,
         names: String = #"[{"language":"en","name":"Acme Help"},{"language":"ro","name":"Ajutor Acme"}]"#,
         app: String = appSettings(push: false, emailReplies: true)
     ) -> String {
-        let accent = accent.map { "\"\($0)\"" } ?? "null"
-        return #"{"kb":{"defaultLanguage":"en","names":\#(names)},"look":{"accent":\#(accent),"position":"bottom-right"},"supportUrl":"https://help.acme.test/support","mode":"\#(mode)","officeHours":null,"app":\#(app)}"#
+        let solved = markSolved.map { #","markSolved":\#($0)"# } ?? ""
+        return #"{"kb":{"defaultLanguage":"en","names":\#(names)},"supportUrl":"https://help.acme.test/support","mode":"\#(mode)","officeHours":null,"app":\#(app)\#(solved)}"#
     }
 
     static func appSettings(push: Bool, emailReplies: Bool) -> String {

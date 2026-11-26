@@ -68,7 +68,11 @@ MotenyaSupportView(entry: .ticket(number: 42))
 Motenya.present(from: viewController, entry: .chat)
 ```
 
-The accent colour comes from the widget's settings; light and dark follow the system.
+The accent colour is set in your app's code; without it, support uses your app's accent colour. Light and dark follow the system.
+
+```swift
+Motenya.accentColor = Color("BrandBlue")
+```
 
 ## Identify users
 

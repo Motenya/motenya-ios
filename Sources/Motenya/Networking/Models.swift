@@ -19,11 +19,6 @@ struct WidgetConfig: Decodable, Sendable, Equatable {
         let names: [Name]
     }
 
-    struct Look: Decodable, Sendable, Equatable {
-        /// `#rrggbb`; nil = the SDK's default.
-        let accent: String?
-    }
-
     /// What the tenant set for this mobile app; null for websites (and from an older API).
     struct AppSettings: Decodable, Sendable, Equatable {
         /// Push notifications are on for this app.
@@ -33,14 +28,17 @@ struct WidgetConfig: Decodable, Sendable, Equatable {
     }
 
     let kb: KnowledgeBase
-    let look: Look
     let supportUrl: URL?
     let mode: SupportMode
     let app: AppSettings?
+    /// Whether customers may mark their requests resolved; absent from an older API.
+    private let markSolved: Bool?
 
     /// Without app settings nothing is promised by email and nothing is pushed.
     var emailsReplies: Bool { app?.emailReplies ?? false }
     var pushEnabled: Bool { app?.push ?? false }
+    /// "Mark as resolved" is offered unless the tenant turned it off.
+    var marksResolved: Bool { markSolved ?? true }
 }
 
 struct SnippetSegment: Decodable, Sendable, Equatable, Hashable {

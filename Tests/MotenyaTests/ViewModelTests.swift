@@ -11,10 +11,11 @@ func context(
     sleeper: any Sleeper = FakeSleeper(),
     preferred: [String] = ["en-US"],
     push: FakePush = FakePush(),
-    defaults: UserDefaults = freshDefaults()
+    defaults: UserDefaults = freshDefaults(),
+    markSolved: Bool? = nil
 ) throws -> SupportContext {
     let runtime = try TestRuntime.make(transport: transport, sockets: sockets, sleeper: sleeper, preferred: preferred, push: push, defaults: defaults)
-    let config = try JSONDecoder.widgetAPI.decode(WidgetConfig.self, from: Data(Fixture.config(mode: mode, app: app).utf8))
+    let config = try JSONDecoder.widgetAPI.decode(WidgetConfig.self, from: Data(Fixture.config(mode: mode, markSolved: markSolved, app: app).utf8))
     return SupportContext(runtime: runtime, config: config)
 }
 
@@ -253,6 +254,14 @@ struct ThreadViewModelTests {
         #expect(model.thread?.ticket.status == .solved)
         #expect(model.canMarkResolved == false)
         #expect(transport.routes == ["GET tickets/7", "POST tickets/7/replies", "GET tickets/7", "POST tickets/7/solve", "GET tickets/7"])
+    }
+
+    @Test func offersNoResolveWhenTheTenantTurnedItOff() async throws {
+        let transport = FakeTransport(routes: ["GET tickets/7": [.json(Fixture.thread(7))]])
+        let model = ThreadViewModel(context: try context(transport, markSolved: false), number: 7)
+        await model.load()
+        #expect(model.thread != nil)
+        #expect(model.canMarkResolved == false)
     }
 
     @Test func notFoundAndReplyProblems() async throws {
