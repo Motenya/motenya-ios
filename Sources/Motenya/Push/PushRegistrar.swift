@@ -18,6 +18,7 @@ actor PushRegistrar {
     /// The host app's new device token (hex). Kept even while push is off, for a later config.
     func setDeviceToken(_ token: String) async {
         await api.credentials.setPushToken(token)
+        await api.ensureSession()
         await sync()
     }
 

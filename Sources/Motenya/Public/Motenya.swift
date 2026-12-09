@@ -16,8 +16,9 @@ public enum Motenya {
         }
     }
 
-    /// Called when the SDK needs a (new) identified session: the stored one expired or the API
-    /// ended it. Return a fresh JWT signed by your backend with the widget's identity secret.
+    /// Called when the SDK needs an identified session: there is none yet, the stored one expired,
+    /// or the API ended it. Return a fresh JWT signed by your backend with the widget's identity
+    /// secret, or throw when nobody is signed in.
     public static var jwtProvider: (@Sendable () async throws -> String)?
 
     /// Keep the app icon badge equal to the unread count (push registrations then ask for badges).

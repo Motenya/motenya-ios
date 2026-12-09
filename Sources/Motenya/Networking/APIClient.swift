@@ -128,6 +128,16 @@ final class APIClient: Sendable {
         await credentials.setSession(token: session.sessionToken, expiresAt: session.expiresAt)
     }
 
+    /// With a JWT provider and no live session (none yet on this install, or an expired one): sign
+    /// in through it, so calls outside the support UI (the unread count, push registration) are the
+    /// signed-in user's too. A provider without a user leaves the caller as it was.
+    func ensureSession() async {
+        guard hasJWTSource else { return }
+        _ = await credentials.dropExpiredSession()
+        guard await !credentials.isIdentified() else { return }
+        _ = await renewal.renew(using: renewIdentify)
+    }
+
     /// Ends the session and forgets the visitor on the server (best effort), then wipes everything kept.
     func logout() async {
         if case .session = await credentials.credential() {
@@ -161,9 +171,7 @@ final class APIClient: Sendable {
 
     /// The answer's body on 2xx; otherwise the mapped error.
     private func perform(_ endpoint: Endpoint, renewsSession: Bool = true) async throws -> Data {
-        if renewsSession, hasJWTSource, await credentials.dropExpiredSession() {
-            _ = await renewal.renew(using: renewIdentify)
-        }
+        if renewsSession { await ensureSession() }
         let credential = endpoint.sendsCredential ? await credentials.credential() : nil
         let request = try builder.request(for: endpoint, credential: credential)
         let (data, response) = try await send(request)

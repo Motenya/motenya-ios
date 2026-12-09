@@ -80,6 +80,15 @@ struct PushRegistrationTests {
         #expect(transport.routes.filter { $0 == "GET config" }.count == 1)
     }
 
+    @Test func aTokenHandedOverSignsInThroughTheProviderAndRegistersForThatUser() async throws {
+        let transport = transport()
+        let runtime = try TestRuntime.make(transport: transport, jwt: { "h.p.s" })
+        await runtime.push.setDeviceToken(deviceToken)
+        #expect(transport.routes.first == "POST identify")
+        #expect(await eventually { !registrations(transport).isEmpty })
+        #expect(registrations(transport).allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == "Session \(Token.session)" })
+    }
+
     @Test func notSentWhilePushIsOffThenSentWhenTurnedOn() async throws {
         let transport = transport(push: false)
         let runtime = try TestRuntime.make(transport: transport)

@@ -100,6 +100,24 @@ struct APIClientTests {
         #expect(authorization(transport.requests[1]) == "Session \(Token.renewed)")
     }
 
+    @Test func withAProviderAndNoSessionUnreadSignsInFirst() async throws {
+        let transport = FakeTransport(routes: ["GET unread": [.json(Fixture.unread)], "POST identify": [.json(Fixture.renewedSession)]])
+        let runtime = try TestRuntime.make(transport: transport, jwt: { "h.p.s" })
+        await runtime.api.credentials.setVisitorToken(Token.visitor)
+        _ = try await runtime.api.unread()
+        #expect(transport.routes == ["POST identify", "GET unread"])
+        #expect(authorization(transport.requests[1]) == "Session \(Token.renewed)")
+    }
+
+    @Test func aProviderWithoutAUserLeavesTheVisitor() async throws {
+        let transport = FakeTransport(routes: ["GET unread": [.json(Fixture.unread)]])
+        let runtime = try TestRuntime.make(transport: transport, jwt: { nil })
+        await runtime.api.credentials.setVisitorToken(Token.visitor)
+        _ = try await runtime.api.unread()
+        #expect(transport.routes == ["GET unread"])
+        #expect(authorization(transport.requests[0]) == "Visitor \(Token.visitor)")
+    }
+
     @Test func expiredSessionWithoutProviderFallsBackToVisitor() async throws {
         let transport = FakeTransport(routes: ["GET unread": [.json(Fixture.unread)]])
         let runtime = try TestRuntime.make(transport: transport)

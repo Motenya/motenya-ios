@@ -88,7 +88,7 @@ do {
 }
 ```
 
-So the SDK can renew a session that expired or ended, give it a provider; it is called at most once per renewal, and a request that failed because the session ended is retried once:
+Or give it a provider, and the SDK signs the user in itself: before a request when there is no live session yet (the unread count and push registration included, before support was ever opened), when the session expired, and when the API ended it. Concurrent requests share one call, a request that failed because the session ended is retried once, and a provider that throws (nobody signed in) leaves the user anonymous:
 
 ```swift
 Motenya.jwtProvider = { try await MyBackend.shared.motenyaJWT() }
