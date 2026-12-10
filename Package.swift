@@ -12,7 +12,11 @@ let package = Package(
     targets: [
         .target(
             name: "Motenya",
-            resources: [.process("Resources")]
+            resources: [
+                .process("Resources"),
+                // Apple's privacy manifest for third-party SDKs; apps merge it into their report.
+                .copy("PrivacyInfo.xcprivacy"),
+            ]
         ),
         .testTarget(
             name: "MotenyaTests",

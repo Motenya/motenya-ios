@@ -8,7 +8,7 @@ Swift Package Manager: in Xcode, **File → Add Package Dependencies…** and en
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Motenya/motenya-ios", from: "1.0.0"),
+    .package(url: "https://github.com/Motenya/motenya-ios", from: "0.1.0"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [.product(name: "Motenya", package: "motenya-ios")]),
@@ -184,6 +184,7 @@ support shows an inline "Get notified when we reply?" card right after the user'
 - The SDK never logs tokens, JWTs, the app key, emails, names or message text. No analytics.
 - Email-type (`html`) messages render in a web view with JavaScript off, a non-persistent data store, a Content-Security-Policy that blocks every network load, and links opened outside the app.
 - Article links open in `SFSafariViewController`; attachments are fetched with the user's credential and offered through the share sheet.
+- The package ships a privacy manifest (`PrivacyInfo.xcprivacy`) that Xcode merges into your app's privacy report: no tracking; name, email, user ID, push token, support messages and attached photos are collected for app functionality and linked to the user; `UserDefaults` (CA92.1) and system uptime for elapsed time (35F9.1) are the required-reason APIs used.
 
 ## Example app
 
@@ -197,3 +198,13 @@ xcodebuild test -scheme Motenya -destination 'platform=iOS Simulator,name=iPhone
 xcodebuild build -project Example/MotenyaExample.xcodeproj -scheme MotenyaExample \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 ```
+
+## Releasing
+
+Swift Package Manager installs straight from this repo, so a release is a semver tag without a `v`
+(`gh release create 0.1.0 --target main`). Never move or delete a published tag: Xcode caches
+resolved versions, so fix forward with a new version.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
