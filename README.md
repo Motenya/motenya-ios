@@ -8,7 +8,7 @@ Swift Package Manager: in Xcode, **File → Add Package Dependencies…** and en
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Motenya/motenya-ios", from: "0.1.0"),
+    .package(url: "https://github.com/Motenya/motenya-ios", from: "0.2.0"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [.product(name: "Motenya", package: "motenya-ios")]),
@@ -68,11 +68,42 @@ MotenyaSupportView(entry: .ticket(number: 42))
 Motenya.present(from: viewController, entry: .chat)
 ```
 
-The accent colour is set in your app's code; without it, support uses your app's accent colour. Light and dark follow the system.
+## Styling
+
+Support takes its look from your app, and you can override any part of it in code. Nothing
+about the design is sent to Motenya. Each value comes from the first of:
+
+1. `Motenya.appearance`, set in your app;
+2. your app's theme: its `AccentColor` asset and the system colours (background, label, secondary
+   label, separator, red), in the light or dark mode support is shown in;
+3. Motenya's defaults, the web widget's.
+
+A theme colour that wouldn't read (a grey accent, text too close to the background) is skipped
+for the next one. A colour you set yourself is always used.
 
 ```swift
-Motenya.accentColor = Color("BrandBlue")
+Motenya.appearance = MotenyaAppearance(
+    light: MotenyaColors(accent: Color("Brand"), background: .white),
+    dark: MotenyaColors(accent: Color("BrandLight")),
+    colorMode: .system, // .light / .dark if your app has its own switch
+    radius: 16,
+    fontName: "Inter",  // a font your app bundles; scales with Dynamic Type
+    fontSize: 16,       // body size; headings scale with it
+    logo: Image("Logo") // in the header instead of the KB's name
+)
 ```
+
+The colour tokens match the web widget's `--motenya-*` CSS properties and the Android SDK's:
+`accent`, `onAccent`, `accentText`, `text`, `textMuted`, `background`, `surface`, `border`,
+`danger`. `onAccent` and `accentText` default to whatever reads on the accent and on the
+background (WCAG 4.5:1).
+
+`logo` replaces the knowledge base's name in the header of the start screen and the chat; the name
+stays its accessibility label. An asset with a dark appearance follows support's own mode, even
+when `colorMode` overrides the system; `logoDark` sets a separate one instead. It's drawn 28 pt
+high, at most 180 pt wide. With `colorMode` set, `Motenya.present` also switches the bars and
+keyboard; inside your own SwiftUI hierarchy, `MotenyaSupportView` switches its own views.
+`Motenya.accentColor` still works but is deprecated.
 
 ## Identify users
 
@@ -202,7 +233,7 @@ xcodebuild build -project Example/MotenyaExample.xcodeproj -scheme MotenyaExampl
 ## Releasing
 
 Swift Package Manager installs straight from this repo, so a release is a semver tag without a `v`
-(`gh release create 0.1.0 --target main`). Never move or delete a published tag: Xcode caches
+(`gh release create 0.2.0 --target main`). Never move or delete a published tag: Xcode caches
 resolved versions, so fix forward with a new version.
 
 ## License

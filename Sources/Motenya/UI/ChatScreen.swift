@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ChatScreen: View {
     @StateObject private var model: ChatViewModel
+    @Themed private var theme: SupportTheme
 
     init(context: SupportContext) {
         _model = StateObject(wrappedValue: ChatViewModel(context: context))
@@ -15,8 +16,8 @@ struct ChatScreen: View {
             AvailabilityBanner(availability: model.availability, strings: strings)
             content.frame(maxHeight: .infinity)
         }
-        .navigationTitle(strings.text("chat.title"))
-        .navigationBarTitleDisplayMode(.inline)
+        .supportScreen(theme)
+        .brandedTitle(model.context.kbName, theme: theme)
         .task { await model.run() }
         .showsTicket(model.openThread?.ticket.number)
     }
@@ -28,18 +29,20 @@ struct ChatScreen: View {
             VStack {
                 Spacer()
                 Text(strings.text(model.introKey))
-                    .foregroundStyle(.secondary)
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(theme.textMuted)
                     .multilineTextAlignment(.center)
                     .padding()
                 Spacer()
             }
-            .safeAreaInset(edge: .bottom) { composer }
+            .safeAreaInset(edge: .bottom, spacing: 0) { composer }
         case .loading:
             ProgressView()
         case .failed:
             VStack(spacing: 12) {
-                Text(strings.text("chat.failed")).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                HintText(text: strings.text("chat.failed")).multilineTextAlignment(.center)
                 Button(strings.text("chat.new")) { Task { await model.startNewConversation() } }
+                    .buttonStyle(PrimaryButtonStyle(theme: theme))
             }
             .padding()
         case .open(_, let thread):
@@ -47,19 +50,18 @@ struct ChatScreen: View {
                 if model.isAway, model.showsEmailPrompt { EmailPromptView(model: model) }
             } footer: {
                 if model.teamTyping {
-                    Text(strings.typing(model.context.kbName))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    HintText(text: strings.typing(model.context.kbName))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if !model.isAway, model.showsEmailPrompt { EmailPromptView(model: model) }
                 PushPromptCard(model: model.pushPrompt, strings: strings)
             }
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 if model.isConversationClosed {
                     Button(strings.text("chat.new")) { Task { await model.startNewConversation() } }
-                        .buttonStyle(.borderedProminent)
-                        .padding()
+                        .buttonStyle(PrimaryButtonStyle(theme: theme))
+                        .padding(Layout.screenPadding)
+                        .background(theme.background)
                 } else {
                     composer
                 }
@@ -89,6 +91,7 @@ struct ChatScreen: View {
 
 /// "We're online", or "We're away" and when chat is back.
 private struct AvailabilityBanner: View {
+    @Themed private var theme: SupportTheme
     let availability: Availability?
     let strings: Strings
 
@@ -96,22 +99,23 @@ private struct AvailabilityBanner: View {
         if let availability {
             HStack(alignment: .top, spacing: 8) {
                 Circle()
-                    .fill(availability.live ? Color.green : Color.secondary)
+                    .fill(availability.live ? Color.green : theme.textMuted)
                     .frame(width: 8, height: 8)
                     .padding(.top, 5)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(strings.text(availability.live ? "chat.online" : "chat.away"))
+                    Text(strings.text(availability.live ? "chat.online" : "chat.away")).foregroundStyle(theme.text)
                     if !availability.live, let next = availability.nextOpening {
-                        Text(backAt(next)).foregroundStyle(.secondary)
+                        Text(backAt(next)).foregroundStyle(theme.textMuted)
                     }
                 }
                 Spacer()
             }
-            .font(.footnote)
-            .padding(.horizontal)
+            .font(theme.font(.footnote))
+            .padding(.horizontal, Layout.screenPadding)
             .padding(.vertical, 8)
-            .background(.bar)
+            .background(theme.surface)
+            .overlay(alignment: .bottom) { theme.border.frame(height: 1) }
         }
     }
 
@@ -124,6 +128,7 @@ private struct AvailabilityBanner: View {
 /// "Get replies by email", inline and dismissible.
 private struct EmailPromptView: View {
     @ObservedObject var model: ChatViewModel
+    @Themed private var theme: SupportTheme
 
     private var strings: Strings { model.context.strings }
 
@@ -137,31 +142,33 @@ private struct EmailPromptView: View {
                         .accessibilityLabel(strings.text("close"))
                 }
             } else {
-                Text(strings.text("chat.emailTitle")).font(.subheadline.weight(.semibold))
-                Text(strings.text(model.isAway ? "chat.emailAway" : "chat.emailLive")).foregroundStyle(.secondary)
+                SectionTitle(text: strings.text("chat.emailTitle"))
+                Text(strings.text(model.isAway ? "chat.emailAway" : "chat.emailLive")).foregroundStyle(theme.textMuted)
                 TextField(strings.text("request.email"), text: $model.emailDraft)
                     .keyboardType(.emailAddress)
                     .textContentType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .textFieldStyle(.roundedBorder)
+                    .foregroundStyle(theme.text)
+                    .supportField(theme)
                 if let problem = model.emailProblem {
-                    Text(problem).foregroundStyle(.red)
+                    ProblemText(text: problem)
                 }
-                HStack {
+                HStack(spacing: 8) {
                     Button(strings.text(model.isSavingEmail ? "request.sending" : "chat.save")) {
                         Task { await model.saveEmail() }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PrimaryButtonStyle(theme: theme))
                     .disabled(model.isSavingEmail)
                     Button(strings.text("chat.notNow")) { model.dismissEmailPrompt() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SecondaryButtonStyle(theme: theme))
                 }
             }
         }
-        .font(.footnote)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(uiColor: .secondarySystemBackground)))
+        .font(theme.font(.footnote))
+        .padding(16)
+        .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: theme.radius, style: .continuous).strokeBorder(theme.border))
     }
 }
 #endif

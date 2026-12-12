@@ -1,8 +1,10 @@
 #if canImport(UIKit)
 import SwiftUI
 
-/// One thread message: team messages under the KB's name, the user's own on the trailing side.
+/// One thread message: the user's own on the trailing side in the accent, the team's on the
+/// surface beside the KB's initial.
 struct MessageRow: View {
+    @Themed private var theme: SupportTheme
     let message: ThreadMessage
     let context: SupportContext
     let download: (AttachmentInfo) async -> URL?
@@ -10,24 +12,38 @@ struct MessageRow: View {
     private var isOwn: Bool { message.author == .customer }
 
     var body: some View {
-        HStack {
-            if isOwn { Spacer(minLength: 40) }
+        HStack(alignment: .bottom, spacing: 8) {
+            if isOwn {
+                Spacer(minLength: 48)
+            } else {
+                Avatar(name: context.kbName)
+            }
             VStack(alignment: isOwn ? .trailing : .leading, spacing: 4) {
                 Text("\(isOwn ? context.strings.text("thread.you") : context.kbName) · \(message.createdAt.formatted(.dateTime.day().month().hour().minute().locale(context.locale)))")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(theme.font(.caption))
+                    .foregroundStyle(theme.textMuted)
                 VStack(alignment: .leading, spacing: 6) {
                     messageBody
-                    MessageAttachments(attachments: message.attachments, strings: context.strings, download: download)
+                    MessageAttachments(
+                        attachments: message.attachments,
+                        strings: context.strings,
+                        color: isOwn ? theme.onAccent : theme.accentText,
+                        download: download
+                    )
                 }
-                .padding(10)
-                .background(
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(isOwn ? Color.accentColor.opacity(0.15) : Color(uiColor: .secondarySystemBackground))
-                )
+                .foregroundStyle(isOwn ? theme.onAccent : theme.text)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(bubble.fill(isOwn ? theme.accent : theme.surface))
+                .overlay(bubble.stroke(isOwn ? Color.clear : theme.border))
             }
-            if !isOwn { Spacer(minLength: 40) }
+            if !isOwn { Spacer(minLength: 48) }
         }
+    }
+
+    /// Rounded, with a small corner where it points at its author.
+    private var bubble: BubbleShape {
+        BubbleShape(radius: max(theme.radius + 4, 8), tail: isOwn ? .bottomTrailing : .bottomLeading)
     }
 
     @ViewBuilder
@@ -44,6 +60,49 @@ struct MessageRow: View {
     }
 }
 
+/// The team's initial in a soft accent circle.
+private struct Avatar: View {
+    @Themed private var theme: SupportTheme
+    let name: String
+
+    var body: some View {
+        Text(name.first.map { String($0).uppercased() } ?? "?")
+            .font(theme.font(.footnote, weight: .semibold))
+            .foregroundStyle(theme.accentText)
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(theme.accentSoft))
+            .accessibilityHidden(true)
+    }
+}
+
+/// A rounded rectangle with one small corner.
+struct BubbleShape: Shape {
+    enum Tail { case bottomLeading, bottomTrailing }
+
+    let radius: CGFloat
+    let tail: Tail
+
+    func path(in rect: CGRect) -> Path {
+        let big = min(radius, rect.height / 2, rect.width / 2)
+        let small = min(4, big)
+        let topLeft = big, topRight = big
+        let bottomRight = tail == .bottomTrailing ? small : big
+        let bottomLeft = tail == .bottomLeading ? small : big
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + topLeft, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - topRight, y: rect.minY))
+        path.addArc(center: CGPoint(x: rect.maxX - topRight, y: rect.minY + topRight), radius: topRight, startAngle: .degrees(-90), endAngle: .degrees(0), clockwise: false)
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - bottomRight))
+        path.addArc(center: CGPoint(x: rect.maxX - bottomRight, y: rect.maxY - bottomRight), radius: bottomRight, startAngle: .degrees(0), endAngle: .degrees(90), clockwise: false)
+        path.addLine(to: CGPoint(x: rect.minX + bottomLeft, y: rect.maxY))
+        path.addArc(center: CGPoint(x: rect.minX + bottomLeft, y: rect.maxY - bottomLeft), radius: bottomLeft, startAngle: .degrees(90), endAngle: .degrees(180), clockwise: false)
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + topLeft))
+        path.addArc(center: CGPoint(x: rect.minX + topLeft, y: rect.minY + topLeft), radius: topLeft, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+        path.closeSubpath()
+        return path
+    }
+}
+
 /// A message list scrolled to the newest.
 struct MessageList<Header: View, Footer: View>: View {
     let messages: [ThreadMessage]
@@ -55,7 +114,7 @@ struct MessageList<Header: View, Footer: View>: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: 14) {
                     header()
                     ForEach(messages) { message in
                         MessageRow(message: message, context: context, download: download)
@@ -63,8 +122,9 @@ struct MessageList<Header: View, Footer: View>: View {
                     footer()
                     Color.clear.frame(height: 1).id(Self.bottom)
                 }
-                .padding()
+                .padding(Layout.screenPadding)
             }
+            .scrollDismissesKeyboard(.interactively)
             .onAppear { proxy.scrollTo(Self.bottom, anchor: .bottom) }
             .onChange(of: messages.count) { _ in
                 withAnimation { proxy.scrollTo(Self.bottom, anchor: .bottom) }
@@ -75,8 +135,9 @@ struct MessageList<Header: View, Footer: View>: View {
     private static var bottom: String { "motenya.bottom" }
 }
 
-/// Text field, attach button and send button.
+/// Pinned under a conversation: attach, the text field, and a filled send button.
 struct Composer: View {
+    @Themed private var theme: SupportTheme
     @Binding var text: String
     @ObservedObject var attachments: AttachmentsModel
     let placeholder: String
@@ -88,27 +149,41 @@ struct Composer: View {
     let send: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             if let problem {
-                Text(problem).font(.footnote).foregroundStyle(.red)
+                ProblemText(text: problem)
             }
             PickedFilesList(model: attachments, strings: strings)
-            HStack(alignment: .bottom, spacing: 10) {
+            HStack(alignment: .bottom, spacing: 8) {
                 AttachButton(model: attachments, strings: strings)
-                    .padding(.bottom, 8)
                 TextField(placeholder, text: $text, axis: .vertical)
                     .lineLimit(1...6)
-                    .textFieldStyle(.roundedBorder)
+                    .foregroundStyle(theme.text)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(theme.border))
                 Button(action: send) {
-                    if isSending { ProgressView() } else { Image(systemName: "arrow.up.circle.fill").font(.title2) }
+                    Group {
+                        if isSending {
+                            ProgressView().tint(theme.onAccent)
+                        } else {
+                            Image(systemName: "arrow.up").font(.system(size: 17, weight: .bold))
+                        }
+                    }
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(theme.accent))
+                    .opacity(canSend ? 1 : 0.45)
                 }
                 .disabled(!canSend)
                 .accessibilityLabel(sendLabel)
             }
         }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .padding(.horizontal, Layout.screenPadding)
+        .padding(.vertical, 10)
+        .background(theme.background)
+        .overlay(alignment: .top) { theme.border.frame(height: 1) }
     }
 }
 #endif

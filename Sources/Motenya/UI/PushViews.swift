@@ -7,22 +7,25 @@ import UserNotifications
 struct PushPromptCard: View {
     @ObservedObject var model: PushPromptModel
     let strings: Strings
+    @Themed private var theme: SupportTheme
 
     var body: some View {
         if model.isOffered {
             VStack(alignment: .leading, spacing: 8) {
-                Label(strings.text("push.title"), systemImage: "bell.badge").font(.subheadline.weight(.semibold))
-                HStack {
+                Label(strings.text("push.title"), systemImage: "bell.badge")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.text)
+                HStack(spacing: 8) {
                     Button(strings.text("push.turnOn")) { Task { await model.turnOn() } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(PrimaryButtonStyle(theme: theme))
                     Button(strings.text("chat.notNow")) { model.notNow() }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SecondaryButtonStyle(theme: theme))
                 }
             }
-            .font(.footnote)
-            .padding(12)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color(uiColor: .secondarySystemBackground)))
+            .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: theme.radius, style: .continuous).strokeBorder(theme.border))
         }
     }
 }

@@ -96,3 +96,13 @@
 /* Push */
 "push.title" = "Vrei să te anunțăm când răspundem?";
 "push.turnOn" = "Activează";
+
+/* Home (design) */
+"home.title" = "Cum te putem ajuta?";
+"home.stillNeedHelp" = "Ai nevoie de mai mult ajutor?";
+"home.contactHint" = "Trimite-ne un mesaj și revenim cu un răspuns.";
+"search.hint" = "Scrie o întrebare sau câteva cuvinte.";
+"request.receivedTitle" = "Solicitare primită";
+"request.receivedNote" = "Îți răspundem pe email.";
+"request.receivedNoteHere" = "Îți răspundem aici. Revino ca să citești răspunsul.";
+"more" = "Mai multe";

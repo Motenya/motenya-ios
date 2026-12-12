@@ -19,11 +19,25 @@ public struct MotenyaSupportView: View {
     }
 
     public var body: some View {
+        ThemedSupport {
+            content
+        }
+        .task { await model.load() }
+        .onDisappear {
+            if case .ready(let context) = model.state { Task { await context.runtime.badge.refresh() } }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         Group {
             switch model.state {
             case .loading:
                 NavigationStack {
-                    ProgressView().toolbar { closeButton(fallbackStrings) }
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .supportScreen(SupportTheme(dark: Self.dark))
+                        .toolbar { closeButton(fallbackStrings) }
                 }
             case .unavailable:
                 placeholder(key: "support.unavailable", retry: false)
@@ -31,13 +45,8 @@ public struct MotenyaSupportView: View {
                 placeholder(key: "support.failed", retry: true)
             case .ready(let context):
                 SupportNavigation(context: context, entry: entry) { closeButton(context.strings) }
-                    .tint(context.accent)
                     .environment(\.locale, context.locale)
             }
-        }
-        .task { await model.load() }
-        .onDisappear {
-            if case .ready(let context) = model.state { Task { await context.runtime.badge.refresh() } }
         }
     }
 
@@ -51,9 +60,14 @@ public struct MotenyaSupportView: View {
                 }
             }
             .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .supportScreen(SupportTheme(dark: Self.dark))
             .toolbar { closeButton(strings) }
         }
     }
+
+    /// Whether the app asked for dark mode; the placeholders follow the system otherwise.
+    private static var dark: Bool { Motenya.appearance.colorMode == .dark }
 
     /// Before the KB's languages are known: the app's choice, else the device's.
     private var fallbackStrings: Strings {
@@ -121,6 +135,12 @@ public extension Motenya {
     /// Presents the support UI modally over `viewController`, with a close button.
     static func present(from viewController: UIViewController, entry: MotenyaEntryPoint = .home) {
         let host = MotenyaHostingController(rootView: nil)
+        // Bars, sheets and keyboards follow the app's choice too, not only the SwiftUI views.
+        switch appearance.colorMode {
+        case .system: break
+        case .light: host.overrideUserInterfaceStyle = .light
+        case .dark: host.overrideUserInterfaceStyle = .dark
+        }
         host.rootView = MotenyaSupportView(entry: entry, onClose: { [weak host] in host?.dismiss(animated: true) })
         viewController.present(host, animated: true)
     }

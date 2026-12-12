@@ -96,3 +96,13 @@
 /* Push */
 "push.title" = "Get notified when we reply?";
 "push.turnOn" = "Turn on";
+
+/* Home (design) */
+"home.title" = "How can we help?";
+"home.stillNeedHelp" = "Still need help?";
+"home.contactHint" = "Send us a message and we’ll get back to you.";
+"search.hint" = "Type a question or a few words.";
+"request.receivedTitle" = "Request received";
+"request.receivedNote" = "We’ll reply by email.";
+"request.receivedNoteHere" = "We’ll reply here. Come back to read it.";
+"more" = "More";

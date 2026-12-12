@@ -5,6 +5,7 @@ struct HomeScreen: View {
     @StateObject private var model: HomeViewModel
     @Binding var path: [SupportRoute]
     @State private var browsing: IdentifiedURL?
+    @Themed private var theme: SupportTheme
 
     init(context: SupportContext, path: Binding<[SupportRoute]>) {
         _model = StateObject(wrappedValue: HomeViewModel(context: context))
@@ -12,35 +13,56 @@ struct HomeScreen: View {
     }
 
     private var strings: Strings { model.context.strings }
+    private var searching: Bool { !model.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        List {
-            if model.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                mainAction
+        ScrollView {
+            VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
+                searchHeader
+                if searching { searchResults } else { HintText(text: strings.text("search.hint")) }
+                contactCard
                 requestsSection
                 links
-            } else {
-                searchSection
             }
+            .padding(Layout.screenPadding)
         }
-        .navigationTitle(model.context.kbName)
-        .searchable(text: $model.query, prompt: strings.text("search.placeholder"))
+        .supportScreen(theme)
+        .brandedTitle(model.context.kbName, theme: theme)
         .refreshable { await model.load() }
         .task { await model.load() }
         .sheet(item: $browsing) { SafariView(url: $0.url).ignoresSafeArea() }
     }
 
-    private var mainAction: some View {
-        Section {
-            Button {
-                path.append(model.mode == .chat ? .chat : .newRequest)
-            } label: {
-                Label(
-                    strings.text(model.mode == .chat ? "home.chat" : "home.message"),
-                    systemImage: model.mode == .chat ? "bubble.left.and.bubble.right" : "square.and.pencil"
-                )
-                .font(.headline)
+    private var searchHeader: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(strings.text("home.title"))
+                .font(theme.font(.title2, weight: .semibold))
+                .foregroundStyle(theme.text)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").foregroundStyle(theme.textMuted).accessibilityHidden(true)
+                TextField(strings.text("search.placeholder"), text: $model.query)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .foregroundStyle(theme.text)
             }
+            .supportField(theme)
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var contactCard: some View {
+        SupportCard {
+            VStack(alignment: .leading, spacing: 4) {
+                SectionTitle(text: strings.text("home.stillNeedHelp"))
+                Text(strings.text("home.contactHint")).font(theme.font(.subheadline)).foregroundStyle(theme.textMuted)
+                Button(strings.text(model.mode == .chat ? "home.chat" : "home.message")) {
+                    path.append(model.mode == .chat ? .chat : .newRequest)
+                }
+                .buttonStyle(PrimaryButtonStyle(theme: theme))
+                .padding(.top, 12)
+            }
+            .padding(16)
         }
     }
 
@@ -50,23 +72,27 @@ struct HomeScreen: View {
         case .hidden:
             EmptyView()
         case .loading:
-            Section(header: requestsHeader) { ProgressView().frame(maxWidth: .infinity) }
+            requestsHeader
+            ProgressView().frame(maxWidth: .infinity)
         case .failed:
-            Section(header: requestsHeader) {
-                Text(strings.text("requests.failed")).foregroundStyle(.secondary)
-                Button(strings.text("retry")) { Task { await model.load() } }
-            }
+            requestsHeader
+            ProblemText(text: strings.text("requests.failed"))
+            Button(strings.text("retry")) { Task { await model.load() } }.foregroundStyle(theme.accentText)
         case .loaded(let tickets, let nextCursor):
-            Section(header: requestsHeader) {
-                if tickets.isEmpty {
-                    Text(strings.text("requests.empty")).foregroundStyle(.secondary)
-                }
-                ForEach(tickets) { ticket in
-                    NavigationLink(value: SupportRoute.thread(number: ticket.number)) {
-                        TicketRow(ticket: ticket, strings: strings, locale: model.context.locale)
-                    }
-                    .onAppear {
-                        if ticket == tickets.last, nextCursor != nil { Task { await model.loadMore() } }
+            requestsHeader
+            if tickets.isEmpty {
+                HintText(text: strings.text("requests.empty"))
+            } else {
+                SupportCard {
+                    ForEach(tickets) { ticket in
+                        if ticket != tickets.first { CardDivider() }
+                        NavigationLink(value: SupportRoute.thread(number: ticket.number)) {
+                            TicketRow(ticket: ticket, strings: strings, locale: model.context.locale)
+                        }
+                        .buttonStyle(.plain)
+                        .onAppear {
+                            if ticket == tickets.last, nextCursor != nil { Task { await model.loadMore() } }
+                        }
                     }
                 }
             }
@@ -75,23 +101,25 @@ struct HomeScreen: View {
 
     private var requestsHeader: some View {
         HStack {
-            Text(strings.text("requests.title"))
+            SectionTitle(text: strings.text("requests.title"))
+            Spacer()
             if model.unreadCount > 0 {
                 Text("\(model.unreadCount)")
-                    .font(.caption2.bold())
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 6)
+                    .font(theme.font(.caption2, weight: .bold))
+                    .foregroundStyle(theme.onAccent)
+                    .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.accentColor))
+                    .background(Capsule().fill(theme.accent))
                     .accessibilityHidden(true)
             }
         }
+        .padding(.top, 8)
     }
 
     @ViewBuilder
     private var links: some View {
         if model.supportURL != nil || model.canForgetVisitor {
-            Section {
+            HStack(spacing: 16) {
                 if let url = model.supportURL {
                     Button(strings.text("requests.all")) { browsing = IdentifiedURL(url: url) }
                 }
@@ -99,26 +127,31 @@ struct HomeScreen: View {
                     Button(strings.text("requests.notYou")) { Task { await model.forgetVisitor() } }
                 }
             }
+            .font(theme.font(.subheadline, weight: .medium))
+            .foregroundStyle(theme.accentText)
         }
     }
 
     @ViewBuilder
-    private var searchSection: some View {
+    private var searchResults: some View {
         switch model.search {
         case .idle, .searching:
             HStack(spacing: 8) {
                 ProgressView()
-                Text(strings.text("search.searching")).foregroundStyle(.secondary)
+                HintText(text: strings.text("search.searching"))
             }
         case .noResults(let query):
-            Text(strings.noResults(query)).foregroundStyle(.secondary)
+            HintText(text: strings.noResults(query))
         case .failed(let rateLimited):
-            Text(strings.text(rateLimited ? "search.rateLimited" : "search.failed")).foregroundStyle(.secondary)
-            Button(strings.text("retry")) { model.retrySearch() }
+            ProblemText(text: strings.text(rateLimited ? "search.rateLimited" : "search.failed"))
+            Button(strings.text("retry")) { model.retrySearch() }.foregroundStyle(theme.accentText)
         case .results(let hits):
-            Section(strings.text("search.results")) {
+            HintText(text: strings.text("search.results"))
+            SupportCard {
                 ForEach(hits, id: \.self) { hit in
+                    if hit != hits.first { CardDivider() }
                     Button { browsing = IdentifiedURL(url: hit.url) } label: { SearchHitRow(hit: hit) }
+                        .buttonStyle(.plain)
                 }
             }
         }
@@ -126,30 +159,51 @@ struct HomeScreen: View {
 }
 
 private struct TicketRow: View {
+    @Themed private var theme: SupportTheme
     let ticket: TicketSummary
     let strings: Strings
     let locale: Locale
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(ticket.subject ?? strings.requestNumber(ticket.number))
-                .font(.body.weight(ticket.status == .pending ? .semibold : .regular))
-                .lineLimit(2)
-            Text("\(strings.status(ticket.status)) · \(ticket.lastActivityAt.formatted(.dateTime.day().month().hour().minute().locale(locale)))")
-                .font(.caption)
-                .foregroundStyle(ticket.status == .pending ? Color.accentColor : .secondary)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(ticket.subject ?? strings.requestNumber(ticket.number))
+                    .font(theme.font(.body, weight: ticket.status == .pending ? .semibold : .medium))
+                    .foregroundStyle(theme.text)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                HStack(spacing: 8) {
+                    StatusChip(status: ticket.status, strings: strings)
+                    Text(ticket.lastActivityAt.formatted(.dateTime.day().month().locale(locale)))
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(theme.textMuted)
+                }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(theme.font(.footnote, weight: .semibold))
+                .foregroundStyle(theme.textMuted)
+                .accessibilityHidden(true)
         }
+        .padding(16)
+        .contentShape(Rectangle())
     }
 }
 
 private struct SearchHitRow: View {
+    @Themed private var theme: SupportTheme
     let hit: SearchHit
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(hit.title).font(.body.weight(.semibold)).foregroundStyle(.primary)
-            Text(snippet).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(hit.title).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accentText)
+            Text(snippet).font(theme.font(.footnote)).foregroundStyle(theme.textMuted).lineLimit(3)
         }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 
     private var snippet: AttributedString {
