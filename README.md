@@ -214,7 +214,7 @@ support shows an inline "Get notified when we reply?" card right after the user'
 - TLS only (plain `http` is accepted for `localhost` alone). No cookies, no HTTP cache.
 - The SDK never logs tokens, JWTs, the app key, emails, names or message text. No analytics.
 - Email-type (`html`) messages render in a web view with JavaScript off, a non-persistent data store, a Content-Security-Policy that blocks every network load, and links opened outside the app.
-- Article links open in `SFSafariViewController`; attachments are fetched with the user's credential and offered through the share sheet.
+- Search hits open the article in the SDK, drawn natively; links to other articles of the KB open there too, other links, files and "Open in browser" in `SFSafariViewController`, YouTube videos in the YouTube app or Safari. Attachments are fetched with the user's credential and offered through the share sheet.
 - The package ships a privacy manifest (`PrivacyInfo.xcprivacy`) that Xcode merges into your app's privacy report: no tracking; name, email, user ID, push token, support messages and attached photos are collected for app functionality and linked to the user; `UserDefaults` (CA92.1) and system uptime for elapsed time (35F9.1) are the required-reason APIs used.
 
 ## Example app

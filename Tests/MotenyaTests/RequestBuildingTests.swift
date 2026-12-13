@@ -35,6 +35,13 @@ struct RequestBuildingTests {
         #expect(request.url?.query == "q=a%2Bb%20%26%20c%2F%C8%9B&lang=ro")
     }
 
+    @Test func articleGoesWithoutCredentialAndEncodesTheId() throws {
+        let request = try builder.request(for: .article("a/b"), credential: .visitor(Token.visitor))
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+        #expect(request.httpMethod == "GET")
+        #expect(request.url?.absoluteString.hasSuffix("/articles/a%2Fb") == true)
+    }
+
     @Test func widgetIdIsPercentEncoded() throws {
         let config = try MotenyaConfiguration(widgetId: "a/b c", appKey: "k", baseURL: URL(staticString: "https://w.test/"), language: nil)
         let request = try RequestBuilder(configuration: config).request(for: .config, credential: nil)

@@ -103,3 +103,10 @@
 "home.contactHint" = "Send us a message and we’ll get back to you.";
 "search.hint" = "Type a question or a few words.";
 "more" = "More";
+
+/* Article */
+"article.openInBrowser" = "Open in browser";
+"article.failed" = "This article couldn’t be loaded. Try again in a moment.";
+"article.playVideo" = "Play video";
+"article.taskDone" = "Done";
+"article.taskOpen" = "Not done";

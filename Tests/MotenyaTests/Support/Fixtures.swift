@@ -16,7 +16,7 @@ enum Fixture {
         #"{"push":\#(push),"emailReplies":\#(emailReplies)}"#
     }
 
-    static let search = #"{"hits":[{"title":"Reset your password","url":"https://help.acme.test/a/reset","snippet":[{"text":"How to ","highlighted":false},{"text":"reset","highlighted":true}]},{"title":"Bad","url":"javascript:alert(1)","snippet":[]}]}"#
+    static let search = #"{"hits":[{"articleId":"A1","title":"Reset your password","url":"https://help.acme.test/a/reset","snippet":[{"text":"How to ","highlighted":false},{"text":"reset","highlighted":true}]},{"title":"Bad","url":"javascript:alert(1)","snippet":[]}]}"#
 
     static func created(_ number: Int, visitorToken: String?) -> String {
         let token = visitorToken.map { "\"\($0)\"" } ?? "null"
@@ -50,4 +50,39 @@ enum Fixture {
     static let availabilityAway = #"{"live":false,"agentsOnline":false,"withinOfficeHours":false,"nextOpening":{"day":1,"time":"09:00","timezone":"Europe/Bucharest"}}"#
     static let attachment = #"{"id":"att_9","filename":"photo.jpg","contentType":"image/jpeg","size":3}"#
     static let socketTicket = #"{"ticket":"tenant.product.\#(String(repeating: "n", count: 43))"}"#
+
+    /// Every block type, nested lists and quotes, plus what a newer API might add: an unknown block,
+    /// inline, mark, link kind and field, and a known block that cannot be read (an image without URL).
+    static let article = #"""
+    {"id":"A1","title":"Reset your password","language":"en","url":"https://help.acme.test/en/reset","updatedAt":"2026-12-01T10:00:00.000Z","extra":{"x":1},
+     "body":{"version":1,"blocks":[
+      {"type":"heading","level":2,"inlines":[{"type":"text","text":"Set ","marks":[]},{"type":"text","text":"up","marks":["bold"]}]},
+      {"type":"paragraph","inlines":[
+        {"type":"text","text":"One ","marks":[]},{"type":"text","text":"two","marks":["italic","sparkle"]},
+        {"type":"text","text":"three","marks":["strike"]},{"type":"text","text":"four","marks":["code"]},{"type":"break"},
+        {"type":"emoji","name":"wave"},
+        {"type":"link","target":{"kind":"article","articleId":"A2","url":"https://help.acme.test/en/other"},"inlines":[{"type":"text","text":"other","marks":[]}]},
+        {"type":"link","target":{"kind":"file","url":"https://media.motenya.app/01HZ/Price%20list.pdf","name":"Price list.pdf"},"inlines":[{"type":"text","text":"pdf","marks":[]}]},
+        {"type":"link","target":{"kind":"web","url":"mailto:a@acme.test"},"inlines":[{"type":"text","text":"mail","marks":[]}]},
+        {"type":"link","target":{"kind":"hologram","url":"https://x.test"},"inlines":[{"type":"text","text":"later","marks":[]}]}
+      ]},
+      {"type":"list","ordered":true,"start":3,"items":[
+        {"checked":null,"blocks":[{"type":"paragraph","inlines":[{"type":"text","text":"first","marks":[]}]},
+          {"type":"list","ordered":false,"start":null,"items":[{"checked":null,"blocks":[{"type":"paragraph","inlines":[{"type":"text","text":"nested","marks":[]}]}]}]}]}
+      ]},
+      {"type":"list","ordered":false,"start":null,"items":[
+        {"checked":true,"blocks":[{"type":"paragraph","inlines":[{"type":"text","text":"done","marks":[]}]}]},
+        {"checked":false,"blocks":[{"type":"paragraph","inlines":[{"type":"text","text":"todo","marks":[]}]}]}
+      ]},
+      {"type":"quote","blocks":[{"type":"paragraph","inlines":[{"type":"text","text":"quoted","marks":[]}]},{"type":"carousel"}]},
+      {"type":"code","language":"js","text":"let a = 1"},
+      {"type":"code","language":null,"text":"plain"},
+      {"type":"table","align":["left","right",null,"justify"],"header":[[{"type":"text","text":"A","marks":[]}],[{"type":"text","text":"B","marks":[]}]],"rows":[[[{"type":"text","text":"a","marks":[]}],[{"type":"text","text":"b","marks":[]}]]]},
+      {"type":"image","url":"https://media.motenya.app/a.png","alt":"Shot","title":"Title"},
+      {"type":"image","alt":"No URL"},
+      {"type":"video","provider":"youtube","videoId":"dQw4w9WgXcQ","url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ","thumbnailUrl":"https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg","title":null},
+      {"type":"carousel","slides":[]},
+      {"type":"divider"}
+     ]}}
+    """#
 }

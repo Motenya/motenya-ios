@@ -103,3 +103,10 @@
 "home.contactHint" = "Trimite-ne un mesaj și revenim cu un răspuns.";
 "search.hint" = "Scrie o întrebare sau câteva cuvinte.";
 "more" = "Mai multe";
+
+/* Article */
+"article.openInBrowser" = "Deschide în browser";
+"article.failed" = "Articolul nu a putut fi încărcat. Încearcă din nou în câteva momente.";
+"article.playVideo" = "Redă videoclipul";
+"article.taskDone" = "Gata";
+"article.taskOpen" = "Neterminat";

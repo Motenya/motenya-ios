@@ -35,6 +35,11 @@ final class APIClient: Sendable {
         try await decode(SearchResults.self, from: .search(query: query, language: language)).hits
     }
 
+    /// `MotenyaError.notFound` when it is unpublished, in a disabled language or in another KB.
+    func article(_ id: String) async throws -> WidgetArticle {
+        try await decode(WidgetArticle.self, from: .article(id))
+    }
+
     /// The new request's number.
     func createTicket(_ input: NewTicketInput) async throws -> Int {
         let created = try await decode(CreatedTicket.self, from: .createTicket(input))

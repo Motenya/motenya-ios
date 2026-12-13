@@ -47,6 +47,8 @@ struct SnippetSegment: Decodable, Sendable, Equatable, Hashable {
 }
 
 struct SearchHit: Decodable, Sendable, Equatable, Hashable {
+    /// Opens the article in the SDK; nil from an older API, which opens `url` in the browser.
+    let articleId: String?
     let title: String
     let url: URL
     let snippet: [SnippetSegment]

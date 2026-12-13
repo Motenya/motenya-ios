@@ -34,6 +34,11 @@ extension Endpoint {
         )
     }
 
+    /// Same caller rules as search: no credential.
+    static func article(_ id: String) -> Endpoint {
+        Endpoint(method: .get, path: ["articles", id], sendsCredential: false)
+    }
+
     static func createTicket(_ input: NewTicketInput) -> Endpoint {
         Endpoint(method: .post, path: ["tickets"], body: .json(input))
     }

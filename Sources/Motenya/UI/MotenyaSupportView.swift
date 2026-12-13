@@ -90,6 +90,8 @@ enum SupportRoute: Hashable {
     case thread(number: Int)
     /// A request just sent from the form, shown from what was sent until it reloads.
     case createdThread(TicketThread)
+    /// A KB article, drawn natively; links to other articles push another.
+    case article(ArticleSeed)
 }
 
 /// The navigation stack once the config is loaded.
@@ -122,6 +124,8 @@ struct SupportNavigation<Close: ToolbarContent>: View {
                         ThreadScreen(model: ThreadViewModel(context: context, number: number))
                     case .createdThread(let thread):
                         ThreadScreen(model: ThreadViewModel(context: context, created: thread))
+                    case .article(let seed):
+                        ArticleScreen(model: ArticleViewModel(context: context, seed: seed)) { path.append(.article($0)) }
                     }
                 }
         }

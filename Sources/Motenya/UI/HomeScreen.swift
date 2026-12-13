@@ -150,8 +150,13 @@ struct HomeScreen: View {
             SupportCard {
                 ForEach(hits, id: \.self) { hit in
                     if hit != hits.first { CardDivider() }
-                    Button { browsing = IdentifiedURL(url: hit.url) } label: { SearchHitRow(hit: hit) }
-                        .buttonStyle(.plain)
+                    if let seed = ArticleSeed(hit: hit) {
+                        NavigationLink(value: SupportRoute.article(seed)) { SearchHitRow(hit: hit) }
+                            .buttonStyle(.plain)
+                    } else {
+                        Button { browsing = IdentifiedURL(url: hit.url) } label: { SearchHitRow(hit: hit) }
+                            .buttonStyle(.plain)
+                    }
                 }
             }
         }
