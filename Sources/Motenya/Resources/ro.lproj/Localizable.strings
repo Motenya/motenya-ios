@@ -28,9 +28,7 @@
 "request.message" = "Mesaj";
 "request.send" = "Trimite";
 "request.sending" = "Se trimite…";
-"request.received" = "Am primit solicitarea, revenim în curând.";
 "request.number" = "Solicitarea #%d";
-"request.open" = "Vezi solicitarea";
 "request.rateLimited" = "Prea multe solicitări. Așteaptă un minut, apoi încearcă din nou.";
 "request.failed" = "Solicitarea nu a putut fi trimisă. Încearcă din nou în câteva momente.";
 "request.notFound" = "Această solicitare nu este disponibilă.";
@@ -46,6 +44,8 @@
 /* Thread */
 "thread.you" = "Tu";
 "thread.emailMessage" = "Mesaj email";
+"thread.replyNote" = "Îți răspundem pe email.";
+"thread.replyNoteHere" = "Îți răspundem aici.";
 "status.open" = "Deschisă";
 "status.pending" = "Așteaptă răspunsul tău";
 "status.solved" = "Rezolvat";
@@ -102,7 +102,4 @@
 "home.stillNeedHelp" = "Ai nevoie de mai mult ajutor?";
 "home.contactHint" = "Trimite-ne un mesaj și revenim cu un răspuns.";
 "search.hint" = "Scrie o întrebare sau câteva cuvinte.";
-"request.receivedTitle" = "Solicitare primită";
-"request.receivedNote" = "Îți răspundem pe email.";
-"request.receivedNoteHere" = "Îți răspundem aici. Revino ca să citești răspunsul.";
 "more" = "Mai multe";

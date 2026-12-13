@@ -5,8 +5,8 @@ struct ThreadScreen: View {
     @StateObject private var model: ThreadViewModel
     @Themed private var theme: SupportTheme
 
-    init(context: SupportContext, number: Int) {
-        _model = StateObject(wrappedValue: ThreadViewModel(context: context, number: number))
+    init(model: @autoclosure @escaping () -> ThreadViewModel) {
+        _model = StateObject(wrappedValue: model())
     }
 
     private var strings: Strings { model.context.strings }
@@ -34,7 +34,7 @@ struct ThreadScreen: View {
             }
             .showsTicket(model.number)
             .task {
-                await model.load()
+                await model.start()
                 await model.keepFresh()
             }
     }
@@ -52,6 +52,12 @@ struct ThreadScreen: View {
         .accessibilityAddTraits(.isHeader)
     }
 
+    /// Where the answer to a request just sent will come.
+    private var replyNote: String? {
+        guard model.isJustCreated else { return nil }
+        return strings.text(model.context.config.emailsReplies ? "thread.replyNote" : "thread.replyNoteHere")
+    }
+
     @ViewBuilder
     private var content: some View {
         switch model.state {
@@ -66,8 +72,8 @@ struct ThreadScreen: View {
             }
             .padding()
         case .loaded(let thread):
-            MessageList(messages: thread.messages, context: model.context, download: model.download) {
-                EmptyView()
+            MessageList(messages: thread.messages, context: model.context, download: model.download, firstMessageNote: replyNote) {
+                PushPromptCard(model: model.pushPrompt, strings: strings)
             } footer: {
                 EmptyView()
             }

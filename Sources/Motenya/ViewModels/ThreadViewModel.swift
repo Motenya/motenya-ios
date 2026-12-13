@@ -2,6 +2,8 @@ import Foundation
 
 /// One request's thread: messages oldest first, the reply composer and "Mark as resolved". Refreshed
 /// every 30 s while on screen (`keepFresh()`), which also marks new team replies read.
+/// A thread the user has just created starts from what the form sent, with no loading state, and
+/// is the place for the "Get notified when we reply?" offer.
 @MainActor
 final class ThreadViewModel: ObservableObject {
     static let refreshInterval: Duration = .seconds(30)
@@ -16,17 +18,32 @@ final class ThreadViewModel: ObservableObject {
     let context: SupportContext
     let number: Int
     let attachments: AttachmentsModel
-    @Published private(set) var state: State = .loading
+    let pushPrompt: PushPromptModel
+    /// Opened right after the user created it (from the request form).
+    let isJustCreated: Bool
+    @Published private(set) var state: State
     @Published var replyText = ""
     @Published private(set) var isSending = false
     @Published private(set) var problem: String?
     @Published private(set) var downloadFailed = false
 
-    init(context: SupportContext, number: Int) {
+    convenience init(context: SupportContext, number: Int) {
+        self.init(context: context, number: number, state: .loading, isJustCreated: false)
+    }
+
+    /// The thread the request form just created, shown at once and refreshed by `start()`.
+    convenience init(context: SupportContext, created: TicketThread) {
+        self.init(context: context, number: created.ticket.number, state: .loaded(created), isJustCreated: true)
+    }
+
+    private init(context: SupportContext, number: Int, state: State, isJustCreated: Bool) {
         self.context = context
         self.number = number
+        self.state = state
+        self.isJustCreated = isJustCreated
         let api = context.api
         attachments = AttachmentsModel(upload: { try await api.upload($0) })
+        pushPrompt = PushPromptModel(context: context)
     }
 
     var thread: TicketThread? {
@@ -39,6 +56,12 @@ final class ThreadViewModel: ObservableObject {
     var canSendReply: Bool {
         let hasText = !replyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         return !isSending && attachments.canSend && (hasText || !attachments.readyIds.isEmpty)
+    }
+
+    /// The view appeared: offer notifications for a just-created request, then load.
+    func start() async {
+        if isJustCreated { await pushPrompt.firstSendSucceeded() }
+        await load()
     }
 
     func load() async {

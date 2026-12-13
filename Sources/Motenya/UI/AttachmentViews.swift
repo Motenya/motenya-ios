@@ -38,7 +38,7 @@ struct PickedFilesList: View {
     }
 }
 
-/// "Attach files": photos from the library or any file.
+/// "Attach files": photos from the library or any file. On the surface, like the fields beside it.
 struct AttachButton: View {
     @ObservedObject var model: AttachmentsModel
     let strings: Strings
@@ -60,12 +60,15 @@ struct AttachButton: View {
                     .foregroundStyle(theme.accentText)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 40)
+                    .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: theme.radius, style: .continuous).strokeBorder(theme.border))
             } else {
                 Image(systemName: "paperclip")
                     .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(theme.textMuted)
                     .frame(width: 40, height: 40)
+                    .background(Circle().fill(theme.surface))
+                    .overlay(Circle().strokeBorder(theme.border))
             }
         }
         .accessibilityLabel(strings.text("files.attach"))

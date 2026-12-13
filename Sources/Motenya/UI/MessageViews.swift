@@ -108,6 +108,8 @@ struct MessageList<Header: View, Footer: View>: View {
     let messages: [ThreadMessage]
     let context: SupportContext
     let download: (AttachmentInfo) async -> URL?
+    /// A line under the first message (the user's own, so on the trailing side).
+    var firstMessageNote: String?
     @ViewBuilder let header: () -> Header
     @ViewBuilder let footer: () -> Footer
 
@@ -118,6 +120,11 @@ struct MessageList<Header: View, Footer: View>: View {
                     header()
                     ForEach(messages) { message in
                         MessageRow(message: message, context: context, download: download)
+                        if let firstMessageNote, message.id == messages.first?.id {
+                            HintText(text: firstMessageNote)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                                .multilineTextAlignment(.trailing)
+                        }
                     }
                     footer()
                     Color.clear.frame(height: 1).id(Self.bottom)
@@ -159,10 +166,7 @@ struct Composer: View {
                 TextField(placeholder, text: $text, axis: .vertical)
                     .lineLimit(1...6)
                     .foregroundStyle(theme.text)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(theme.border))
+                    .supportField(theme, shape: .composer)
                 Button(action: send) {
                     Group {
                         if isSending {

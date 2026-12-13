@@ -14,7 +14,7 @@ final class AttachmentsModel: ObservableObject {
 
     enum Status: Sendable, Equatable {
         case uploading
-        case ready(attachmentId: String)
+        case ready(AttachmentInfo)
         case failed(Problem)
     }
 
@@ -33,9 +33,11 @@ final class AttachmentsModel: ObservableObject {
         self.upload = upload
     }
 
-    var readyIds: [String] {
-        files.compactMap { if case .ready(let id) = $0.status { id } else { nil } }
+    var readyAttachments: [AttachmentInfo] {
+        files.compactMap { if case .ready(let info) = $0.status { info } else { nil } }
     }
+
+    var readyIds: [String] { readyAttachments.map(\.id) }
 
     var isUploading: Bool { files.contains { $0.status == .uploading } }
 
@@ -54,7 +56,7 @@ final class AttachmentsModel: ObservableObject {
         uploads[id] = Task { [upload] in
             let outcome: Status
             do {
-                outcome = .ready(attachmentId: try await upload(file).id)
+                outcome = .ready(try await upload(file))
             } catch MotenyaError.fileTooLarge {
                 outcome = .failed(.tooLarge)
             } catch MotenyaError.rateLimited {

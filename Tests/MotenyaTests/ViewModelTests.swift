@@ -184,8 +184,17 @@ struct NewRequestViewModelTests {
         model.message = "Where is it?"
         model.attachments.add(FileUpload(filename: "photo.jpg", contentType: "image/jpeg", data: Data([1, 2, 3])))
         await model.attachments.waitForUploads()
-        await model.send()
-        #expect(model.state == .sent(number: 12))
+        let thread = try #require(await model.send())
+        #expect(thread.ticket.number == 12)
+        #expect(thread.ticket.subject == "Order")
+        #expect(thread.ticket.status == .open)
+        let sent = try #require(thread.messages.first)
+        #expect(thread.messages.count == 1)
+        #expect(sent.author == .customer)
+        #expect(sent.body == .text("Where is it?"))
+        #expect(sent.attachments.map(\.id) == ["att_9"])
+        #expect(sent.attachments.first?.filename == "photo.jpg")
+        #expect(model.state == .sending)
         let body = try #require(transport.requests.last?.httpBody)
         let json = try #require(try JSONSerialization.jsonObject(with: body) as? [String: Any])
         #expect((json["contact"] as? [String: String])?["email"] == "a@b.c")
@@ -203,7 +212,7 @@ struct NewRequestViewModelTests {
         #expect(model.needsContact == false)
         model.subject = "S"
         model.message = "M"
-        await model.send()
+        #expect(await model.send() == nil)
         #expect(model.state == .editing(problem: "The subject is too long."))
     }
 }
@@ -225,7 +234,7 @@ struct AttachmentsModelTests {
         #expect(model.files.last?.status == .failed(.tooMany))
         #expect(model.readyIds.count == 9)
         #expect(model.canSend == false)
-        for file in model.files where file.status != .ready(attachmentId: "id-\(file.name)") { model.remove(file.id) }
+        for file in model.files where file.status != .ready(AttachmentInfo(id: "id-\(file.name)", filename: file.name, contentType: "x", size: 1)) { model.remove(file.id) }
         #expect(model.canSend)
         model.clear()
         #expect(model.files.isEmpty)
@@ -279,6 +288,34 @@ struct ThreadViewModelTests {
         await model.sendReply()
         #expect(model.problem == "Too many messages. Wait a minute, then try again.")
         #expect(model.replyText == "Hi")
+    }
+
+    @Test func aJustCreatedThreadShowsWhatWasSentThenRefreshes() async throws {
+        let transport = FakeTransport(routes: ["GET tickets/12": [.json(Fixture.thread(12))]])
+        let message = ThreadMessage(id: "sent-12", author: .customer, createdAt: Date(), body: .text("Where is it?"), attachments: [])
+        let seed = TicketThread(ticket: TicketSummary(number: 12, subject: "Order", status: .open, lastActivityAt: Date()), messages: [message])
+        let model = ThreadViewModel(context: try context(transport), created: seed)
+        #expect(model.isJustCreated)
+        #expect(model.number == 12)
+        #expect(model.state == .loaded(seed))
+        await model.start()
+        #expect(model.thread?.messages.count == 3)
+        #expect(transport.routes == ["GET tickets/12"])
+    }
+
+    @Test func aJustCreatedThreadKeepsItsSeedWhenTheRefreshFails() async throws {
+        let transport = FakeTransport(routes: ["GET tickets/12": [.error(500, "x")]])
+        let message = ThreadMessage(id: "sent-12", author: .customer, createdAt: Date(), body: .text("Hi"), attachments: [])
+        let seed = TicketThread(ticket: TicketSummary(number: 12, subject: "S", status: .open, lastActivityAt: Date()), messages: [message])
+        let model = ThreadViewModel(context: try context(transport), created: seed)
+        await model.start()
+        #expect(model.state == .loaded(seed))
+    }
+
+    @Test func anOpenedThreadIsNotJustCreated() async throws {
+        let model = ThreadViewModel(context: try context(FakeTransport(routes: [:])), number: 7)
+        #expect(model.isJustCreated == false)
+        #expect(model.state == .loading)
     }
 
     @Test func downloadsToAFile() async throws {

@@ -8,7 +8,7 @@ Swift Package Manager: in Xcode, **File → Add Package Dependencies…** and en
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Motenya/motenya-ios", from: "0.2.0"),
+    .package(url: "https://github.com/Motenya/motenya-ios", from: "0.3.0"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [.product(name: "Motenya", package: "motenya-ios")]),
@@ -200,7 +200,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 Motenya.pushPermissionPrompt = .afterFirstRequest
 ```
 
-support shows an inline "Get notified when we reply?" card right after the user's first request or chat message, only when push is on for the app and the user has not decided yet. Only its **Turn on** shows the system prompt (then `registerForRemoteNotifications()`, so the token reaches your app delegate as usual). It is shown at most once per install.
+support shows an inline "Get notified when we reply?" card right after the user's first request (at the top of the new request's thread) or chat message, only when push is on for the app and the user has not decided yet. Only its **Turn on** shows the system prompt (then `registerForRemoteNotifications()`, so the token reaches your app delegate as usual). It is shown at most once per install.
 
 **Badge.** With `Motenya.showsUnreadBadge = true`, the device registers for badge updates and the SDK keeps the app icon badge equal to the unread count when support opens or closes and after a thread is read. Off by default: the SDK then never touches the badge.
 

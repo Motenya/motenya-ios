@@ -266,18 +266,31 @@ struct PushPromptTests {
     @Test func onlyAfterASuccessfulFirstRequest() async throws {
         let push = FakePush()
         push.prompt = .afterFirstRequest
-        let transport = FakeTransport(routes: ["POST tickets": [.error(500, "x"), .json(Fixture.created(3, visitorToken: Token.visitor))]])
+        let transport = FakeTransport(routes: [
+            "POST tickets": [.error(500, "x"), .json(Fixture.created(3, visitorToken: Token.visitor))],
+            "GET tickets/3": [.json(Fixture.thread(3))],
+        ])
         let form = NewRequestViewModel(context: try context(transport, app: Fixture.appSettings(push: true, emailReplies: false), push: push))
         await form.load()
         form.email = "a@b.c"
         form.name = "A"
         form.subject = "S"
         form.message = "M"
-        await form.send()
-        #expect(form.pushPrompt.isOffered == false)
-        await form.send()
-        #expect(form.state == .sent(number: 3))
-        #expect(form.pushPrompt.isOffered)
+        #expect(await form.send() == nil)
+        let created = try #require(await form.send())
+        let thread = ThreadViewModel(context: form.context, created: created)
+        #expect(thread.pushPrompt.isOffered == false)
+        await thread.start()
+        #expect(thread.pushPrompt.isOffered)
+    }
+
+    @Test func notOnAThreadOpenedFromTheList() async throws {
+        let push = FakePush()
+        push.prompt = .afterFirstRequest
+        let transport = FakeTransport(routes: ["GET tickets/3": [.json(Fixture.thread(3))]])
+        let thread = ThreadViewModel(context: try context(transport, app: Fixture.appSettings(push: true, emailReplies: false), push: push), number: 3)
+        await thread.start()
+        #expect(thread.pushPrompt.isOffered == false)
     }
 
     @Test func afterAChatsFirstMessage() async throws {

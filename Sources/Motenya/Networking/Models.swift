@@ -135,7 +135,7 @@ struct ThreadMessage: Decodable, Sendable, Equatable, Identifiable, Hashable {
     let attachments: [AttachmentInfo]
 }
 
-struct TicketThread: Decodable, Sendable, Equatable {
+struct TicketThread: Decodable, Sendable, Equatable, Hashable {
     let ticket: TicketSummary
     /// Oldest first.
     var messages: [ThreadMessage]

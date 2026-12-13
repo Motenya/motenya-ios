@@ -105,20 +105,27 @@ struct StatusChip: View {
     }
 }
 
-/// A text field on the surface, bordered, with the theme's radius.
+/// Every text field of the support UI (form, search, composers): on the surface, bordered. One
+/// style, so the fields cannot drift apart.
 struct SupportFieldStyle: ViewModifier {
+    enum Shape {
+        /// The theme's radius (forms, search).
+        case form
+        /// A rounder, shorter pill (the reply and chat composers).
+        case composer
+    }
+
     let theme: SupportTheme
     var invalid = false
+    var shape = Shape.form
 
     func body(content: Content) -> some View {
+        let outline = RoundedRectangle(cornerRadius: shape == .form ? theme.radius : 20, style: .continuous)
         content
             .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: theme.radius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.radius, style: .continuous)
-                    .strokeBorder(invalid ? theme.danger : theme.border)
-            )
+            .padding(.vertical, shape == .form ? 12 : 10)
+            .background(theme.surface, in: outline)
+            .overlay(outline.strokeBorder(invalid ? theme.danger : theme.border))
     }
 }
 
@@ -137,8 +144,8 @@ struct LabeledField<Field: View>: View {
 }
 
 extension View {
-    func supportField(_ theme: SupportTheme, invalid: Bool = false) -> some View {
-        modifier(SupportFieldStyle(theme: theme, invalid: invalid))
+    func supportField(_ theme: SupportTheme, invalid: Bool = false, shape: SupportFieldStyle.Shape = .form) -> some View {
+        modifier(SupportFieldStyle(theme: theme, invalid: invalid, shape: shape))
     }
 }
 

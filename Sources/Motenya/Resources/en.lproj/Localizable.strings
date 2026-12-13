@@ -28,9 +28,7 @@
 "request.message" = "Message";
 "request.send" = "Send";
 "request.sending" = "Sending…";
-"request.received" = "Request received, we’ll get back to you shortly.";
 "request.number" = "Request #%d";
-"request.open" = "View request";
 "request.rateLimited" = "Too many requests. Wait a minute, then try again.";
 "request.failed" = "Your request couldn’t be sent. Try again in a moment.";
 "request.notFound" = "This request isn’t available.";
@@ -46,6 +44,8 @@
 /* Thread */
 "thread.you" = "You";
 "thread.emailMessage" = "Email message";
+"thread.replyNote" = "We’ll reply by email.";
+"thread.replyNoteHere" = "We’ll reply here.";
 "status.open" = "Open";
 "status.pending" = "Awaiting your reply";
 "status.solved" = "Resolved";
@@ -102,7 +102,4 @@
 "home.stillNeedHelp" = "Still need help?";
 "home.contactHint" = "Send us a message and we’ll get back to you.";
 "search.hint" = "Type a question or a few words.";
-"request.receivedTitle" = "Request received";
-"request.receivedNote" = "We’ll reply by email.";
-"request.receivedNoteHere" = "We’ll reply here. Come back to read it.";
 "more" = "More";

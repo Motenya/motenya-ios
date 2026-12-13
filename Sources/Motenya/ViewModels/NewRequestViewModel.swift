@@ -2,6 +2,8 @@ import Foundation
 
 /// The request form (tickets mode). An anonymous user without a visitor token also gives an email
 /// and a name; the API's answer then carries the visitor token that identifies them from now on.
+/// A successful send hands back the new thread as far as it is known, for the thread screen to show
+/// at once.
 @MainActor
 final class NewRequestViewModel: ObservableObject {
     static let subjectMax = 200
@@ -10,13 +12,12 @@ final class NewRequestViewModel: ObservableObject {
 
     enum State: Equatable {
         case editing(problem: String?)
+        /// Also after a successful send, until the thread replaces the form.
         case sending
-        case sent(number: Int)
     }
 
     let context: SupportContext
     let attachments: AttachmentsModel
-    let pushPrompt: PushPromptModel
     @Published var email = ""
     @Published var name = ""
     @Published var subject = ""
@@ -28,7 +29,6 @@ final class NewRequestViewModel: ObservableObject {
         self.context = context
         let api = context.api
         attachments = AttachmentsModel(upload: { try await api.upload($0) })
-        pushPrompt = PushPromptModel(context: context)
     }
 
     func load() async {
@@ -39,11 +39,13 @@ final class NewRequestViewModel: ObservableObject {
         state != .sending && attachments.canSend
     }
 
-    func send() async {
-        guard canSend else { return }
+    /// The new thread, seeded with what was sent; nil when it did not go through.
+    @discardableResult
+    func send() async -> TicketThread? {
+        guard canSend else { return nil }
         if let problem = localProblem() {
             state = .editing(problem: problem)
-            return
+            return nil
         }
         state = .sending
         let input = NewTicketInput(
@@ -55,14 +57,23 @@ final class NewRequestViewModel: ObservableObject {
         )
         do {
             let number = try await context.api.createTicket(input)
+            let thread = Self.seed(number: number, input: input, attachments: attachments.readyAttachments)
             attachments.clear()
-            state = .sent(number: number)
-            await pushPrompt.firstSendSucceeded()
+            return thread
         } catch {
             let error = MotenyaError.wrapping(error)
             if error == .credentialsLost { needsContact = true }
             state = .editing(problem: context.strings.formProblem(error))
+            return nil
         }
+    }
+
+    /// The thread as the API will show it: the subject and the message just sent, with its files.
+    private static func seed(number: Int, input: NewTicketInput, attachments: [AttachmentInfo]) -> TicketThread {
+        let now = Date()
+        let message = ThreadMessage(id: "sent-\(number)", author: .customer, createdAt: now, body: .text(input.message), attachments: attachments)
+        let ticket = TicketSummary(number: number, subject: input.subject, status: .open, lastActivityAt: now)
+        return TicketThread(ticket: ticket, messages: [message])
     }
 
     /// The limits the API checks too, so the user hears about them before a round trip.

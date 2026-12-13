@@ -88,6 +88,8 @@ enum SupportRoute: Hashable {
     case newRequest
     case chat
     case thread(number: Int)
+    /// A request just sent from the form, shown from what was sent until it reloads.
+    case createdThread(TicketThread)
 }
 
 /// The navigation stack once the config is loaded.
@@ -109,14 +111,17 @@ struct SupportNavigation<Close: ToolbarContent>: View {
                 .navigationDestination(for: SupportRoute.self) { route in
                     switch route {
                     case .newRequest:
-                        NewRequestScreen(context: context) { number in
+                        // The thread takes the form's place, so Back goes to where the form was opened from.
+                        NewRequestScreen(context: context) { thread in
                             path.removeLast()
-                            path.append(.thread(number: number))
+                            path.append(.createdThread(thread))
                         }
                     case .chat:
                         ChatScreen(context: context)
                     case .thread(let number):
-                        ThreadScreen(context: context, number: number)
+                        ThreadScreen(model: ThreadViewModel(context: context, number: number))
+                    case .createdThread(let thread):
+                        ThreadScreen(model: ThreadViewModel(context: context, created: thread))
                     }
                 }
         }
