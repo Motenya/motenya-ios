@@ -16,12 +16,13 @@ final class PushPromptModel: ObservableObject {
     static let shownKey = "app.motenya.sdk.pushPromptShown"
 
     @Published private(set) var isOffered = false
-    private let option: @MainActor () -> MotenyaPushPermissionPrompt
+    // Not `@MainActor` in storage: see SupportViewModel.runtime (iOS 16/17 reflection crash).
+    private let option: @Sendable () async -> MotenyaPushPermissionPrompt
     private let pushEnabled: Bool
     private let authorizer: any PushAuthorizer
     private let flags: DefaultsFlags
 
-    init(option: @escaping @MainActor () -> MotenyaPushPermissionPrompt, pushEnabled: Bool, authorizer: any PushAuthorizer, flags: DefaultsFlags) {
+    init(option: @escaping @Sendable () async -> MotenyaPushPermissionPrompt, pushEnabled: Bool, authorizer: any PushAuthorizer, flags: DefaultsFlags) {
         self.option = option
         self.pushEnabled = pushEnabled
         self.authorizer = authorizer
@@ -35,7 +36,7 @@ final class PushPromptModel: ObservableObject {
 
     /// A new request or a chat's first message just went through.
     func firstSendSucceeded() async {
-        guard !isOffered, option() == .afterFirstRequest, pushEnabled, !flags.isSet(Self.shownKey) else { return }
+        guard !isOffered, await option() == .afterFirstRequest, pushEnabled, !flags.isSet(Self.shownKey) else { return }
         guard await authorizer.isUndetermined() else { return }
         flags.set(Self.shownKey)
         isOffered = true

@@ -12,9 +12,11 @@ final class SupportViewModel: ObservableObject {
     }
 
     @Published private(set) var state: State = .loading
-    private let runtime: @MainActor () throws(MotenyaError) -> MotenyaRuntime
+    // No `@MainActor` or typed throws in a stored function type: the iOS 16/17 runtime has no
+    // metadata for them, and `objectWillChange` reflects every field (crash on null metadata).
+    private let runtime: () throws -> MotenyaRuntime
 
-    init(runtime: @escaping @MainActor () throws(MotenyaError) -> MotenyaRuntime = { () throws(MotenyaError) in try Motenya.requireRuntime() }) {
+    init(runtime: @escaping () throws -> MotenyaRuntime = { try Motenya.requireRuntime() }) {
         self.runtime = runtime
     }
 

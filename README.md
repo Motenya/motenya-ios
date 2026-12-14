@@ -8,7 +8,7 @@ Swift Package Manager: in Xcode, **File → Add Package Dependencies…** and en
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Motenya/motenya-ios", from: "0.4.0"),
+    .package(url: "https://github.com/Motenya/motenya-ios", from: "0.4.1"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [.product(name: "Motenya", package: "motenya-ios")]),
@@ -226,6 +226,7 @@ support shows an inline "Get notified when we reply?" card right after the user'
 ```sh
 swift test                                                                  # non-UI code, on macOS
 xcodebuild test -scheme Motenya -destination 'platform=iOS Simulator,name=iPhone 17'
+xcodebuild test -scheme Motenya -destination 'platform=iOS Simulator,OS=17.4,name=iPhone 15 Pro'  # iOS 17: catches runtime-metadata crashes
 xcodebuild build -project Example/MotenyaExample.xcodeproj -scheme MotenyaExample \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 ```

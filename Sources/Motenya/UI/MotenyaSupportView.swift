@@ -9,13 +9,15 @@ import UIKit
 /// ```
 public struct MotenyaSupportView: View {
     private let entry: MotenyaEntryPoint
-    private let onClose: (@MainActor () -> Void)?
+    // Not `@MainActor` in storage: SwiftUI reflects view fields, and the iOS 16/17 runtime has no
+    // metadata for global-actor function types. The view's init and body run on the main actor.
+    private let onClose: (() -> Void)?
     @StateObject private var model = SupportViewModel()
 
     /// `onClose` adds a close button.
     public init(entry: MotenyaEntryPoint = .home, onClose: (@MainActor () -> Void)? = nil) {
         self.entry = entry
-        self.onClose = onClose
+        self.onClose = onClose.map { close in { MainActor.assumeIsolated { close() } } }
     }
 
     public var body: some View {

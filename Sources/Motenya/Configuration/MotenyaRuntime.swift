@@ -12,14 +12,16 @@ struct MotenyaRuntime: Sendable {
     let push: PushRegistrar
     let badge: BadgeController
     let pushAuthorizer: any PushAuthorizer
-    let pushPromptOption: @MainActor @Sendable () -> MotenyaPushPermissionPrompt
+    /// Async rather than `@MainActor`: the iOS 16/17 runtime has no metadata for global-actor
+    /// function types, and reflecting a field of one crashes there.
+    let pushPromptOption: @Sendable () async -> MotenyaPushPermissionPrompt
 
     /// The host app's push choices, read when needed (they may change after `configure`).
     struct PushOptions: Sendable {
         let authorizer: any PushAuthorizer
         let badgeSetter: any BadgeSetter
         let badgeEnabled: @Sendable () async -> Bool
-        let promptOption: @MainActor @Sendable () -> MotenyaPushPermissionPrompt
+        let promptOption: @Sendable () async -> MotenyaPushPermissionPrompt
     }
 
     init(

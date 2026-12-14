@@ -58,7 +58,7 @@ public extension Motenya {
             authorizer: SystemPushAuthorizer(),
             badgeSetter: SystemBadgeSetter(),
             badgeEnabled: { await MainActor.run { Motenya.showsUnreadBadge } },
-            promptOption: { Motenya.pushPermissionPrompt }
+            promptOption: { await Motenya.pushPermissionPrompt }
         )
     }
 }
