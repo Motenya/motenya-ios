@@ -2,7 +2,7 @@ import Foundation
 
 /// The languages the SDK's own strings come in.
 enum UILanguage: String, Sendable, CaseIterable {
-    case en, ro
+    case en, ro, de, fr, es, it, pt, hu, bg
 }
 
 enum LanguageResolver {

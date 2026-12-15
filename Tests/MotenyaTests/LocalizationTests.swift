@@ -20,7 +20,8 @@ struct LocalizationTests {
     @Test func uiLanguageFallsBackToEnglish() {
         #expect(LanguageResolver.uiLanguage(for: "ro-RO") == .ro)
         #expect(LanguageResolver.uiLanguage(for: "EN") == .en)
-        #expect(LanguageResolver.uiLanguage(for: "de") == .en)
+        #expect(LanguageResolver.uiLanguage(for: "pt-BR") == .pt)
+        #expect(LanguageResolver.uiLanguage(for: "ja") == .en)
     }
 
     @Test func kbNameInLanguageThenDefaultThenFirst() throws {
@@ -48,13 +49,35 @@ struct LocalizationTests {
         #expect(ro.weekday(1) == "luni")
     }
 
-    @Test func everyKeyExistsInBothLanguages() throws {
-        func keys(_ language: String) throws -> Set<String> {
-            let url = try #require(Bundle.module.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language))
-            let table = try #require(NSDictionary(contentsOf: url) as? [String: String])
-            return Set(table.keys)
+    @Test func newLanguagesLoad() {
+        #expect(Strings(.de).requestNumber(7) == "Anfrage #7")
+        #expect(Strings(.fr).backAt(weekday: "lundi", time: "09:00", timezone: "Europe/Paris") == "De retour lundi à 09:00 (heure de Europe/Paris)")
+        #expect(Strings(.hu).removeFile("a.pdf") == "a.pdf eltávolítása")
+        #expect(Strings(.bg).status(.solved) == "Решена")
+    }
+
+    private static func table(_ language: String) throws -> [String: String] {
+        let url = try #require(Bundle.module.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language))
+        return try #require(NSDictionary(contentsOf: url) as? [String: String])
+    }
+
+    /// `%@`, `%d`, `%1$@`… in order of appearance.
+    private static func specifiers(_ value: String) -> [String] {
+        let regex = try! NSRegularExpression(pattern: #"%(\d+\$)?[@dlf]"#)
+        return regex.matches(in: value, range: NSRange(value.startIndex..., in: value)).map { (value as NSString).substring(with: $0.range) }
+    }
+
+    @Test(arguments: UILanguage.allCases.filter { $0 != .en })
+    func everyLanguageHasEnglishKeysAndSpecifiers(_ language: UILanguage) throws {
+        let en = try Self.table("en")
+        let other = try Self.table(language.rawValue)
+        #expect(Set(other.keys) == Set(en.keys))
+        for (key, value) in en {
+            let expected = Self.specifiers(value)
+            let actual = Self.specifiers(other[key] ?? "")
+            // Positional arguments may be reordered; plain ones must match exactly.
+            #expect(expected.allSatisfy { $0.contains("$") } ? Set(actual) == Set(expected) : actual == expected, "\(language.rawValue): \(key)")
         }
-        #expect(try keys("en") == keys("ro"))
     }
 
     @Test func problemWording() {

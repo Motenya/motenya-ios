@@ -34,7 +34,7 @@ struct MyApp: App {
 `configure` throws `MotenyaError.invalidConfiguration` for an empty id or key, or a base URL that is not `https`.
 
 - `baseURL` — defaults to production, `https://widget.motenya.app`. The development environment is `Motenya.developmentBaseURL` (`https://widget.motenya.ro`).
-- `language` — the language for content and the SDK's own strings. Without it the SDK uses the first device language the KB has, else the KB's default. The SDK's strings come in English and Romanian (English for any other language).
+- `language` — the language for content and the SDK's own strings. Without it the SDK uses the first device language the KB has, else the KB's default. The SDK's strings come in English, Romanian, German, French, Spanish, Italian, Portuguese, Hungarian and Bulgarian (English for any other language).
 
 A 403 means the app key is wrong or the widget is not set up for this app; the SDK logs a fault (never the key) under the `app.motenya.sdk` subsystem.
 

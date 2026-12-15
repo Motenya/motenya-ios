@@ -1,0 +1,112 @@
+/* General */
+"close" = "Bezárás";
+"retry" = "Újrapróbálás";
+"loading" = "Betöltés…";
+"support.unavailable" = "Az ügyfélszolgálat most nem érhető el.";
+"support.failed" = "Az ügyfélszolgálatot nem sikerült betölteni. Próbáld újra egy kicsit később.";
+
+/* Home */
+"home.chat" = "Csevegj velünk";
+"home.message" = "Írj nekünk";
+"search.placeholder" = "Válaszok keresése";
+"search.searching" = "Keresés…";
+"search.noResults" = "Nincs a következőnek megfelelő cikk: „%@”.";
+"search.failed" = "A keresés most nem működik. Próbáld újra egy kicsit később.";
+"search.rateLimited" = "Túl sok keresés. Várj egy percet, majd próbáld újra.";
+"search.results" = "Cikkek";
+"requests.title" = "Kéréseid";
+"requests.empty" = "Erről az eszközről még nem érkezett kérés.";
+"requests.all" = "Összes kérésed megtekintése";
+"requests.failed" = "A kéréseidet nem sikerült betölteni. Próbáld újra egy kicsit később.";
+"requests.notYou" = "Nem te vagy?";
+
+/* New request */
+"request.new" = "Új kérés";
+"request.email" = "E-mail";
+"request.name" = "Név";
+"request.subject" = "Tárgy";
+"request.message" = "Üzenet";
+"request.send" = "Küldés";
+"request.sending" = "Küldés…";
+"request.number" = "#%d kérés";
+"request.rateLimited" = "Túl sok kérés. Várj egy percet, majd próbáld újra.";
+"request.failed" = "A kérést nem sikerült elküldeni. Próbáld újra egy kicsit később.";
+"request.notFound" = "Ez a kérés nem érhető el.";
+"field.email" = "Ellenőrizd az e-mail-címet.";
+"field.name" = "Add meg a neved (legfeljebb 100 karakter).";
+"field.subjectEmpty" = "Adj meg egy tárgyat.";
+"field.subjectTooLong" = "A tárgy túl hosszú.";
+"field.bodyEmpty" = "Írd meg az üzeneted.";
+"field.bodyTooLong" = "Az üzenet túl hosszú.";
+"field.file" = "Egy fájlt nem sikerült csatolni. Távolítsd el, és próbáld újra.";
+"field.other" = "Valami nem stimmel az űrlapon. Ellenőrizd, és próbáld újra.";
+
+/* Thread */
+"thread.you" = "Te";
+"thread.emailMessage" = "E-mail-üzenet";
+"thread.replyNote" = "E-mailben válaszolunk.";
+"thread.replyNoteHere" = "Itt válaszolunk.";
+"status.open" = "Nyitott";
+"status.pending" = "Válaszodra vár";
+"status.solved" = "Megoldva";
+"status.closed" = "Lezárva";
+"reply.placeholder" = "Válaszod";
+"reply.send" = "Válasz küldése";
+"thread.markResolved" = "Megjelölés megoldottként";
+"reply.rateLimited" = "Túl sok üzenet. Várj egy percet, majd próbáld újra.";
+"action.failed" = "Ez nem sikerült. Próbáld újra egy kicsit később.";
+"reply.bodyEmpty" = "Írd meg a válaszod, vagy csatolj egy fájlt.";
+"reply.bodyTooLong" = "A válasz túl hosszú.";
+"reply.other" = "Valami nem stimmel a válaszban. Ellenőrizd, és próbáld újra.";
+
+/* Files */
+"files.attach" = "Fájlok csatolása";
+"files.photos" = "Fotók";
+"files.browse" = "Fájlok";
+"files.remove" = "%@ eltávolítása";
+"files.uploading" = "Feltöltés…";
+"files.tooLarge" = "Nagyobb, mint 25 MB";
+"files.tooMany" = "Üzenetenként legfeljebb 10 fájl";
+"files.rateLimited" = "Túl sok feltöltés. Várj egy percet, majd próbáld újra.";
+"files.failed" = "Nem sikerült feltölteni. Távolítsd el, és próbáld újra.";
+"files.download" = "%@ letöltése";
+"files.downloadFailed" = "A fájlt nem sikerült letölteni. Próbáld újra egy kicsit később.";
+"files.unnamed" = "Fájl";
+
+/* Chat */
+"chat.title" = "Chat";
+"chat.online" = "Elérhetők vagyunk";
+"chat.away" = "Most nem vagyunk elérhetők — hagyj üzenetet";
+"chat.backAt" = "Visszatérünk: %1$@ %2$@";
+"chat.backAtZone" = "Visszatérünk: %1$@ %2$@ (%3$@ idő szerint)";
+"chat.intro" = "Kérdezz bármit, itt válaszolunk.";
+"chat.introAway" = "Hagyj üzenetet, és itt vagy e-mailben válaszolunk.";
+"chat.placeholder" = "Írj üzenetet";
+"chat.typing" = "%@ éppen ír…";
+"chat.emailTitle" = "Válaszok e-mailben";
+"chat.emailLive" = "Arra az esetre, ha elmennél, mielőtt válaszolunk.";
+"chat.emailAway" = "Most senki sincs elérhető. Add meg az e-mail-címed, és e-mailben válaszolunk.";
+"chat.save" = "Mentés";
+"chat.notNow" = "Most nem";
+"chat.emailSaved" = "Köszönjük, a válaszokat e-mailben is elküldjük.";
+"chat.new" = "Új beszélgetés";
+"chat.failed" = "Ezt a beszélgetést nem sikerült betölteni. Próbáld újra egy kicsit később.";
+"chat.introAwayHere" = "Hagyj üzenetet, és itt válaszolunk.";
+
+/* Push */
+"push.title" = "Kérsz értesítést, ha válaszolunk?";
+"push.turnOn" = "Bekapcsolás";
+
+/* Home (design) */
+"home.title" = "Miben segíthetünk?";
+"home.stillNeedHelp" = "Továbbra is segítség kell?";
+"home.contactHint" = "Írj nekünk, és hamarosan válaszolunk.";
+"search.hint" = "Írj be egy kérdést vagy néhány szót.";
+"more" = "Továbbiak";
+
+/* Article */
+"article.openInBrowser" = "Megnyitás böngészőben";
+"article.failed" = "Ezt a cikket nem sikerült betölteni. Próbáld újra egy kicsit később.";
+"article.playVideo" = "Videó lejátszása";
+"article.taskDone" = "Kész";
+"article.taskOpen" = "Nincs kész";

@@ -1,0 +1,112 @@
+/* General */
+"close" = "Schließen";
+"retry" = "Erneut versuchen";
+"loading" = "Wird geladen…";
+"support.unavailable" = "Der Support ist gerade nicht verfügbar.";
+"support.failed" = "Der Support konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.";
+
+/* Home */
+"home.chat" = "Mit uns chatten";
+"home.message" = "Schreiben Sie uns";
+"search.placeholder" = "Nach Antworten suchen";
+"search.searching" = "Suche läuft…";
+"search.noResults" = "Keine Artikel zu „%@“ gefunden.";
+"search.failed" = "Die Suche funktioniert gerade nicht. Versuchen Sie es gleich noch einmal.";
+"search.rateLimited" = "Zu viele Suchanfragen. Warten Sie eine Minute und versuchen Sie es erneut.";
+"search.results" = "Artikel";
+"requests.title" = "Ihre Anfragen";
+"requests.empty" = "Noch keine Anfragen von diesem Gerät.";
+"requests.all" = "Alle Ihre Anfragen ansehen";
+"requests.failed" = "Ihre Anfragen konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.";
+"requests.notYou" = "Nicht Sie?";
+
+/* New request */
+"request.new" = "Neue Anfrage";
+"request.email" = "E-Mail";
+"request.name" = "Name";
+"request.subject" = "Betreff";
+"request.message" = "Nachricht";
+"request.send" = "Senden";
+"request.sending" = "Wird gesendet…";
+"request.number" = "Anfrage #%d";
+"request.rateLimited" = "Zu viele Anfragen. Warten Sie eine Minute und versuchen Sie es erneut.";
+"request.failed" = "Ihre Anfrage konnte nicht gesendet werden. Versuchen Sie es gleich noch einmal.";
+"request.notFound" = "Diese Anfrage ist nicht verfügbar.";
+"field.email" = "Prüfen Sie die E-Mail-Adresse.";
+"field.name" = "Geben Sie Ihren Namen ein (bis zu 100 Zeichen).";
+"field.subjectEmpty" = "Geben Sie einen Betreff ein.";
+"field.subjectTooLong" = "Der Betreff ist zu lang.";
+"field.bodyEmpty" = "Schreiben Sie Ihre Nachricht.";
+"field.bodyTooLong" = "Die Nachricht ist zu lang.";
+"field.file" = "Eine Datei konnte nicht angehängt werden. Entfernen Sie sie und versuchen Sie es erneut.";
+"field.other" = "Im Formular stimmt etwas nicht. Prüfen Sie es und versuchen Sie es erneut.";
+
+/* Thread */
+"thread.you" = "Sie";
+"thread.emailMessage" = "E-Mail-Nachricht";
+"thread.replyNote" = "Wir antworten per E-Mail.";
+"thread.replyNoteHere" = "Wir antworten hier.";
+"status.open" = "Offen";
+"status.pending" = "Wartet auf Ihre Antwort";
+"status.solved" = "Gelöst";
+"status.closed" = "Geschlossen";
+"reply.placeholder" = "Ihre Antwort";
+"reply.send" = "Antwort senden";
+"thread.markResolved" = "Als gelöst markieren";
+"reply.rateLimited" = "Zu viele Nachrichten. Warten Sie eine Minute und versuchen Sie es erneut.";
+"action.failed" = "Das hat nicht geklappt. Versuchen Sie es gleich noch einmal.";
+"reply.bodyEmpty" = "Schreiben Sie Ihre Antwort oder hängen Sie eine Datei an.";
+"reply.bodyTooLong" = "Die Antwort ist zu lang.";
+"reply.other" = "In der Antwort stimmt etwas nicht. Prüfen Sie sie und versuchen Sie es erneut.";
+
+/* Files */
+"files.attach" = "Dateien anhängen";
+"files.photos" = "Fotos";
+"files.browse" = "Dateien";
+"files.remove" = "%@ entfernen";
+"files.uploading" = "Wird hochgeladen…";
+"files.tooLarge" = "Größer als 25 MB";
+"files.tooMany" = "Bis zu 10 Dateien pro Nachricht";
+"files.rateLimited" = "Zu viele Uploads. Warten Sie eine Minute und versuchen Sie es erneut.";
+"files.failed" = "Hochladen fehlgeschlagen. Entfernen Sie die Datei und versuchen Sie es erneut.";
+"files.download" = "%@ herunterladen";
+"files.downloadFailed" = "Die Datei konnte nicht heruntergeladen werden. Versuchen Sie es gleich noch einmal.";
+"files.unnamed" = "Datei";
+
+/* Chat */
+"chat.title" = "Chat";
+"chat.online" = "Wir sind online";
+"chat.away" = "Wir sind gerade nicht da – hinterlassen Sie eine Nachricht";
+"chat.backAt" = "Zurück am %1$@ um %2$@";
+"chat.backAtZone" = "Zurück am %1$@ um %2$@ (Zeitzone %3$@)";
+"chat.intro" = "Fragen Sie uns, wir antworten direkt hier.";
+"chat.introAway" = "Hinterlassen Sie eine Nachricht, wir antworten hier oder per E-Mail.";
+"chat.placeholder" = "Nachricht schreiben";
+"chat.typing" = "%@ schreibt…";
+"chat.emailTitle" = "Antworten per E-Mail erhalten";
+"chat.emailLive" = "Falls Sie gehen, bevor wir antworten.";
+"chat.emailAway" = "Gerade ist niemand online. Hinterlassen Sie Ihre E-Mail-Adresse, wir antworten per E-Mail.";
+"chat.save" = "Speichern";
+"chat.notNow" = "Nicht jetzt";
+"chat.emailSaved" = "Danke, wir senden Antworten auch an Ihre E-Mail-Adresse.";
+"chat.new" = "Neue Unterhaltung";
+"chat.failed" = "Diese Unterhaltung konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.";
+"chat.introAwayHere" = "Hinterlassen Sie eine Nachricht, wir antworten hier.";
+
+/* Push */
+"push.title" = "Benachrichtigen, wenn wir antworten?";
+"push.turnOn" = "Aktivieren";
+
+/* Home (design) */
+"home.title" = "Wie können wir helfen?";
+"home.stillNeedHelp" = "Brauchen Sie noch Hilfe?";
+"home.contactHint" = "Schreiben Sie uns, wir melden uns bei Ihnen.";
+"search.hint" = "Geben Sie eine Frage oder ein paar Wörter ein.";
+"more" = "Mehr";
+
+/* Article */
+"article.openInBrowser" = "Im Browser öffnen";
+"article.failed" = "Der Artikel konnte nicht geladen werden. Versuchen Sie es gleich noch einmal.";
+"article.playVideo" = "Video abspielen";
+"article.taskDone" = "Erledigt";
+"article.taskOpen" = "Nicht erledigt";
