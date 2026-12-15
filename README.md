@@ -8,7 +8,7 @@ Swift Package Manager: in Xcode, **File → Add Package Dependencies…** and en
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Motenya/motenya-ios", from: "0.4.1"),
+    .package(url: "https://github.com/Motenya/motenya-ios", from: "0.5.0"),
 ],
 targets: [
     .target(name: "YourApp", dependencies: [.product(name: "Motenya", package: "motenya-ios")]),
